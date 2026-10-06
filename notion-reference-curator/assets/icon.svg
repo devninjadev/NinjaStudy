@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Book and magnifying glass">
+<rect x="8" y="8" width="240" height="240" rx="54" fill="#183F47"/>
+<path d="M48 64h66q14 0 14 14v113q-13-13-28-13H48z" fill="#FFF4DD"/>
+<path d="M208 64h-66q-14 0-14 14v113q13-13 28-13h52z" fill="#E1EBD9"/>
+<path d="M66 91h41M66 112h41M66 133h27" stroke="#6B8B83" stroke-width="7" stroke-linecap="round"/>
+<circle cx="163" cy="118" r="30" fill="#FFF4DD" stroke="#E0AC50" stroke-width="12"/>
+<path d="M185 140l29 29" stroke="#E0AC50" stroke-width="14" stroke-linecap="round"/>
+<path d="M151 118l8 8 17-20" fill="none" stroke="#183F47" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

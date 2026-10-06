@@ -1,0 +1,63 @@
+{
+  "import_date": "2026-10-07",
+  "source_skill": "notion-reference-curator",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "25df614fc14a3cf049f993cab2a4b3692833b9c44ae72ac8352e6add6c185b38"
+    },
+    {
+      "path": "references/limits.md",
+      "sha256": "9e75b243f2081ebfe4d446bb911f2ee55138eaf727eb4731b324af64c78290da"
+    },
+    {
+      "path": "references/scrap-workflow.md",
+      "sha256": "9b39d75303910edf33fbd3faab2fb96d93e8e92315c943d70376a0e7551085a7"
+    },
+    {
+      "path": "references/workflow.md",
+      "sha256": "4fef5aff67ccf14ed56a4a934964f39ce7c7a4a9d30fd1e8b1dab66374a24281"
+    },
+    {
+      "path": "scripts/apple_document_ocr.swift",
+      "sha256": "17ba174a25688deffe8dcdcc2c41e407e6171088cc11eda938d41b548b824e2e"
+    },
+    {
+      "path": "scripts/archive.py",
+      "sha256": "abf18e9fefa0a4cee28d90f45befbd0e24dc49d2ed5384632fe49fe614ddbda6"
+    },
+    {
+      "path": "scripts/pdf_extract.py",
+      "sha256": "c1bb85b4bda5f826c4b0f9c9820651d276813008cb0e9eea0abc5957d27dd244"
+    },
+    {
+      "path": "scripts/scrap.py",
+      "sha256": "af54d467af795d685ef92652f0757be022fee2238df19e40246603e8bcb2b395"
+    },
+    {
+      "path": "scripts/test_scrap.py",
+      "sha256": "081b8654669f6f83b68f56efd078387c67620deb50488988525ee7d96c7b4c4c"
+    }
+  ],
+  "adapted_files": [
+    "SKILL.md"
+  ],
+  "preserved_files": [
+    "references/limits.md",
+    "references/scrap-workflow.md",
+    "references/workflow.md",
+    "scripts/apple_document_ocr.swift",
+    "scripts/archive.py",
+    "scripts/pdf_extract.py",
+    "scripts/scrap.py",
+    "scripts/test_scrap.py"
+  ],
+  "excluded": [
+    "__pycache__",
+    "*.pyc",
+    ".DS_Store"
+  ],
+  "changes": [
+    "Added runtime selection and ChatGPT Notion connector instructions; original helper scripts and references are unchanged."
+  ]
+}

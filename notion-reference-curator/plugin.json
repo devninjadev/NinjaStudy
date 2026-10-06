@@ -1,0 +1,39 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "notion-reference-curator",
+  "version": "1.0.0",
+  "description": "Notion 학술 문헌·웹 스크랩 큐레이션: 원문 보존, GPT 시각 전사, 한국어 설명과 쌍방 관계 검증.",
+  "author": {
+    "name": "devninjadev"
+  },
+  "repository": "https://github.com/devninjadev/notion-reference-curator",
+  "keywords": [
+    "notion",
+    "research",
+    "references",
+    "gpt-vision",
+    "scrap"
+  ],
+  "extensions": {
+    "com.openai": {
+      "apps": "./.app.json",
+      "interface": {
+        "displayName": "Notion Reference Curator",
+        "shortDescription": "원문을 보존하는 문헌·스크랩 큐레이터",
+        "longDescription": "논문과 책은 논문 자료실·레퍼런스 원문에, 기사·웹페이지·소셜 게시물·유튜브 자막은 스크랩 자료실·스크랩 원문에 정리합니다. GPT 시각 전사, 한국어 연구 메모, 학술 문헌의 별점 평가와 개별 애니메이션 썸네일, 중복 검토와 저장 후 읽기 검증을 수행합니다. ChatGPT에서는 연결된 Notion 앱을, Codex에서는 인증된 로컬 CLI 또는 Notion 앱을 사용합니다. 파일 업로드와 이미지 생성은 현재 대화에 제공된 도구가 필요합니다.",
+        "developerName": "devninjadev",
+        "category": "Education & Research",
+        "capabilities": [
+          "skills"
+        ],
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg",
+        "defaultPrompt": [
+          "이 논문을 읽고 원문과 한국어 연구 메모를 Notion 자료실에 등록해줘.",
+          "자료실과 연결된 원문에서 이 주제의 근거를 찾아줘.",
+          "이 기사나 웹페이지를 원문과 함께 스크랩 자료실에 저장해줘."
+        ]
+      }
+    }
+  }
+}

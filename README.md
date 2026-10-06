@@ -1,0 +1,39 @@
+# Notion Reference Curator
+
+논문·책과 웹 스크랩을 원문과 함께 Notion에 보존하는 개인용 플러그인입니다. 기존 `notion-reference-curator` 스킬의 스크립트와 참고 문서를 포함하며 ChatGPT Chat의 연결된 Notion 앱 실행 경로를 추가했습니다.
+
+## 사용
+
+ChatGPT에서 플러그인을 설치하고 Notion 계정을 연결한 뒤 새 대화에서 사용합니다.
+
+- “이 논문을 원문과 한국어 연구 메모를 갖춰 자료실에 등록해줘.”
+- “자료실과 연결된 원문에서 이 주제의 근거를 찾아줘.”
+- “이 기사나 유튜브 자막을 원문과 함께 스크랩 자료실에 저장해줘.”
+
+학술 자료는 `논문 자료실` ↔ `레퍼런스 원문`, 비학술 자료는 `스크랩 자료실` ↔ `스크랩 원문`으로 보존합니다. 각 자료마다 본 항목과 실제 확보한 원문 항목을 연결합니다. 원문이 없으면 빈 원문 페이지를 만들지 않습니다.
+
+PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 GPT 자체 이미지 이해로 전사합니다. 전사와 요약을 구분하며, 읽지 못한 부분을 추측해 채우지 않습니다. 학술 자료에는 한국어 설명, MLA/APA 인용, 네 항목의 정성적 별점 표, 개별 GPT 애니메이션 썸네일이 포함됩니다. 썸네일은 본문 첫 이미지이고 관계 속성으로 원문을 연결합니다.
+
+## 실행 환경
+
+| 환경 | 실행 경로 | 필요한 도구 |
+| --- | --- | --- |
+| ChatGPT Chat | 연결된 Notion 앱 | 접근 가능한 Notion DB, 현재 대화의 파일/PDF 도구, 썸네일용 GPT 이미지 생성 |
+| Codex | 인증된 `ntn` CLI 또는 Notion 앱 | 로컬 도우미 실행에는 Python 3, `pypdf`, `pdftotext`, `ntn` |
+
+이 패키지는 새 서버를 운영하지 않는 스킬 중심 플러그인입니다. `.app.json`은 현재 확인된 Notion 앱을 필수 의존성으로 선언합니다. 플러그인 설치로 현재 대화에 없는 파일 업로드·이미지 생성 도구가 새로 생기는 것은 아닙니다. 사용할 수 없는 단계는 미완료로 보고합니다. 자세한 ChatGPT 경로는 [실행 지침](notion-reference-curator/skills/notion-reference-curator/references/chatgpt-runtime.md)에 있습니다.
+
+설치와 패키지 갱신은 문헌 등록 권한이 아닙니다. 실제 자료 저장 요청을 받았을 때만 Notion에 기록하고 결과를 다시 읽어 검증합니다.
+
+## 패키지와 보존
+
+- 플러그인 루트: `notion-reference-curator/plugin.json`
+- 스킬: `notion-reference-curator/skills/notion-reference-curator/SKILL.md`
+- 원본 파일 해시: `source-import.json`
+- 패키징: `python3 tools/package.py --output /absolute/output-directory`
+
+패키징 도구는 Git HEAD에 저장된 플러그인 파일만 ZIP에 넣고 각 파일 해시, 커밋 및 ZIP 해시를 출력합니다. 인증정보, 실행 기록, 문헌 PDF, 노션 내용, 캐시 파일은 패키지에 포함하지 않습니다. 개인 Notion 대상 식별자가 포함된 구성으로 GitHub 저장소는 비공개입니다. 기존 로컬 스킬과 논문 저장소는 변경하지 않습니다.
+
+## 검증 범위
+
+패키지 구조·매니페스트·참조 파일·원본 도우미 보존·기존 회귀 검사를 확인합니다. 계정에 저장한 플러그인 파일을 다시 조회하고 GitHub 릴리스 ZIP도 내려받아 비교합니다. 연결된 Notion 앱의 읽기 전용 접근 확인과 실제 문헌 등록 완료는 서로 다릅니다. ChatGPT에서 전체 등록·OCR·이미지 업로드를 수행한 실사용 검증은 별도 실제 자료 요청을 통해 확인해야 합니다.

@@ -1,0 +1,104 @@
+"""Build one deterministic plugin ZIP from a committed Git tree."""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import zipfile
+from pathlib import Path, PurePosixPath
+
+ROOT = Path(__file__).resolve().parents[1]
+NAME = 'notion-reference-curator'
+
+
+def git(*args):
+    return subprocess.check_output(['git', '-C', str(ROOT), *args])
+
+
+def validate(files):
+    prefix = NAME + '/'
+    manifest = json.loads(files[prefix + 'plugin.json'])
+    if manifest['name'] != NAME or not re.fullmatch(r'\d+\.\d+\.\d+', manifest['version']):
+        raise ValueError('Plugin identity and version must be valid')
+    if set(manifest) & {'skills', 'mcpServers', 'apps', 'interface'}:
+        raise ValueError('Client fields belong in extensions')
+    ui = manifest['extensions']['com.openai']['interface']
+    if len(ui['shortDescription']) > 30:
+        raise ValueError('Subtitle exceeds 30 characters')
+    if not isinstance(ui['defaultPrompt'], list) or not 1 <= len(ui['defaultPrompt']) <= 3:
+        raise ValueError('Expected one to three starter prompts')
+    for key in ['logo', 'composerIcon']:
+        target = prefix + ui[key].removeprefix('./')
+        if target not in files:
+            raise ValueError(f'Missing {key}: {target}')
+    apps_path = prefix + manifest['extensions']['com.openai']['apps'].removeprefix('./')
+    apps = json.loads(files[apps_path])
+    if apps != {'apps': {'notion': {'id': 'asdk_app_69c18c28f1188191bf5b8445c4ab0a2e', 'required': True}}}:
+        raise ValueError('Notion binding changed without review')
+    skill_prefix = prefix + 'skills/' + NAME + '/'
+    skill = files[skill_prefix + 'SKILL.md'].decode('utf-8')
+    if not skill.startswith('---\nname: ' + NAME + '\n') or 'description:' not in skill.split('---', 2)[1]:
+        raise ValueError('Skill frontmatter does not match directory')
+    for path, data in files.items():
+        p = PurePosixPath(path)
+        if '..' in p.parts or any(part in {'.DS_Store', '__pycache__', '.env', 'node_modules', 'runs', 'receipts'} for part in p.parts) or p.suffix == '.pyc':
+            raise ValueError(f'Unwanted package file: {path}')
+        if p.suffix == '.md':
+            for link in re.findall(r'\]\(([^)]+)\)', data.decode('utf-8')):
+                target = link.split('#', 1)[0]
+                if not target or '://' in target:
+                    continue
+                parts = list(p.parent.parts)
+                for part in PurePosixPath(target).parts:
+                    if part == '..':
+                        parts.pop()
+                    elif part != '.':
+                        parts.append(part)
+                if '/'.join(parts) not in files:
+                    raise ValueError(f'Missing relative link in {path}: {link}')
+    imports = json.loads((ROOT / 'source-import.json').read_text())
+    for entry in imports['files']:
+        if entry['path'] in imports['adapted_files']:
+            continue
+        actual = hashlib.sha256(files[skill_prefix + entry['path']]).hexdigest()
+        if actual != entry['sha256']:
+            raise ValueError(f'Original helper/reference changed: {entry["path"]}')
+    return manifest
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    if git('status', '--porcelain').strip():
+        raise ValueError('Commit reviewed source before packaging')
+    commit = git('rev-parse', 'HEAD').decode().strip()
+    paths = git('ls-tree', '-r', '-z', 'HEAD', '--', NAME).split(b'\0')
+    files = {}
+    for record in paths:
+        if not record:
+            continue
+        meta, path = record.split(b'\t', 1)
+        mode, kind, oid = meta.split()
+        if mode not in {b'100644', b'100755'} or kind != b'blob':
+            raise ValueError('Only ordinary files may be packaged')
+        files[path.decode()] = git('cat-file', 'blob', oid.decode())
+    manifest = validate(files)
+    args.output.mkdir(parents=True, exist_ok=True)
+    archive = args.output / f'{NAME}-{manifest["version"]}.zip'
+    with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as out:
+        for path, data in sorted(files.items()):
+            info = zipfile.ZipInfo(path, date_time=(2026, 10, 7, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            out.writestr(info, data)
+    receipt = {'name': NAME, 'version': manifest['version'], 'commit': commit,
+               'archive': archive.name, 'sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
+               'files': [{'path': path, 'size_bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()} for path, data in sorted(files.items())]}
+    (args.output / 'package-receipt.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
+    (args.output / 'SHA256SUMS').write_text(receipt['sha256'] + '  ' + archive.name + '\n')
+    print(json.dumps({'archive': str(archive), 'commit': commit, 'sha256': receipt['sha256'], 'files': len(files)}))
+
+
+if __name__ == '__main__':
+    main()

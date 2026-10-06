@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+.venv/
+node_modules/
+dist/
+runs/
+receipts/
+.DS_Store
