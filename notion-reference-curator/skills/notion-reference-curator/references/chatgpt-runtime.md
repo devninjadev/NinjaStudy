@@ -2,6 +2,10 @@
 
 Use this route when the local authenticated `ntn` CLI is unavailable. It is a transport adaptation of the academic and scrap workflows, not permission to change their destinations, preservation rules or completeness standards. The packaged plugin declares the verified Notion app as a required dependency; the user must connect an account with access to the intended databases.
 
+## Per-work delegation
+
+For database additions, apply the [per-work parallel import policy](parallel-imports.md): one dedicated worker per work when the host exposes delegation. The coordinator resolves this connection's capabilities and schema once, shares that context, and reserves each work/page pair to one writer. Workers use isolated checkpoints and own both pages through readback. If ChatGPT Chat exposes no delegation tools, say so and follow the supported connector workflow; plugin installation does not add a delegation capability.
+
 ## Resolve capabilities and destinations
 
 1. Discover the connected Notion tools in the current conversation. Tool names vary by host; select by the current tool descriptions, not a hard-coded namespace. If `get_tool_access` is exposed, call it and respect the access map and parameter restrictions. If it is not exposed, a successful `fetch` confirms access only to the requested entity, not to all tools or all sources.

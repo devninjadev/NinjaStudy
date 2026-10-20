@@ -1,0 +1,28 @@
+# Per-work parallel imports
+
+Standing user preference, 2026-10-20: database additions use one dedicated worker agent per distinct work. Apply this to academic and scrap imports, including a single requested work. This changes orchestration, not source-preservation or completion standards.
+
+## Coordinator: prepare once, then dispatch
+
+1. Resolve the runtime and available delegation tools. In Codex, use subagent tools rather than creating sidebar chats. No extra user confirmation is required for delegation within an authorized save request. Use the host's configured model and effort unless the user requests otherwise. If delegation is absent, report that concrete limitation and continue through the supported runtime; do not invent agents or promise concurrent execution.
+2. Do shared authentication, destination/schema discovery and applicable connection capability/spec checks once per run. Share the verified IDs, property definitions, fetch time, access constraints and applicable workflow references. Workers must inspect these and recheck a stale or changed target before writing; they need not repeat an identical global setup for every source. Only the coordinator manages necessary shared schema changes, preserving existing options.
+3. Build a small dispatch ledger: work key, source URL/file identity, mode, assigned agent, isolated run location, reviewed existing main/raw IDs, status and final URLs. Identify repeated URLs, DOI aliases, editions and files with reasoning over available evidence. Reserve each work and any matched existing page pair to exactly one writer. If two workers discover the same existing page, pause writes for that collision and reconcile ownership; let other workers proceed.
+4. Launch one worker for each distinct work, up to the actual free-agent capacity. Queue overflow and refill slots as workers finish; do not wait for an entire wave or for all research/notes to finish before allowing an individually reviewed work to publish. A long book or inaccessible source must not block ready independent papers.
+5. Pass only the source, user intent, relevant references and shared context needed for that work. Do not make every worker repeat a complete library crawl. Duplicate checks must still search all required databases and plausible candidate bodies, with the inspected scope stated; reuse complete run-scoped retrievals where applicable. An explicitly requested complete library scan retains its full coverage requirement.
+
+## Worker: own one work end to end
+
+- Read SKILL.md and the relevant academic/scrap, limits and runtime references. Own exactly one work's source inspection, bibliographic verification, embedded-text extraction and any affected-page GPT transcription, duplicate decision, Korean notes, applicable ratings/thumbnail, preparation, publication and persisted readback.
+- Use a unique directory such as `<run-root>/<mode>/<work-key>/` outside the skill/repository. Keep the manifest's `items` array to one work. Keep its plan, receipts, source/transcript files, generated image and evidence there. Never share mutable manifests, receipts, append offsets or helper run directories with another worker.
+- Claim any confidently matched existing IDs through the coordinator before mutation. Preserve existing content and attachments. One worker writes both sides of its reciprocal relation; page body requests within that work remain ordered. Never create extra main/raw pages to work around concurrency or request limits.
+- Use only tools and authenticated capabilities actually available in that worker. If source/PDF access or image generation is only available to the coordinator, return the exact preparation or generation request; the coordinator performs that bounded step and returns its artifact to the same worker. Keep the distinct per-work GPT thumbnail and visual review requirements. Missing capability remains an explicit incomplete step.
+- Review that work's plan and extraction evidence, then publish within the user's save authorization as soon as ready. Do not create new databases or change shared schemas independently. Honor service throttling and retry guidance; let the coordinator reduce shared concurrency on repeated limits. An uncertain create must be reconciled with its checkpoint and remote pages before any retry or reassignment.
+- Complete the existing pagination, text/order, file, thumbnail, evaluation-table and reciprocal-relation checks applicable to that mode. A create response or agent completion message alone does not prove an archived work is complete.
+
+## Handoff and final reconciliation
+
+Each worker returns the work key/title/mode, status (`verified`, `partial`, `blocked` or `reused`), main/raw IDs and URLs, source/coverage and inspected duplicate scope, evidence/checkpoint location, completed verification and unresolved steps. A missing source must not produce an empty raw placeholder.
+
+The coordinator checks every requested work against the dispatch ledger, resolves duplicate ownership and reviews the persisted verification evidence. Reuse a complete worker readback instead of rerunning every expensive fetch. On missing or inconsistent evidence, inspect only the affected pages/steps; do not redo successful work. Never dispatch a replacement writer for an unresolved/uncertain create without reconciling the old receipt and remote state.
+
+Report verified registrations with their links and list incomplete works separately. Track slow/blocked works independently and continue all work that remains actionable. Do not claim a throughput multiplier from the number of agents; image tools, service limits and source length can still constrain elapsed time.

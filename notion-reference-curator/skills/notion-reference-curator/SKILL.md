@@ -17,6 +17,14 @@ This packaged skill supports both the local CLI and the connected Notion app. Be
 - GPT visual transcription is the same in both runtimes: embedded text first, then native GPT image understanding for affected pages. It is conversation-level agent work, not a helper OCR API.
 - Publication still requires the user's request to save the actual sources. Plugin installation, maintenance and capability checks authorize no reference creation.
 
+## Default imports: one work per agent (user preference, 2026-10-20)
+
+For requests to add/save sources to a Notion database, use **one dedicated worker agent per distinct work**, including a one-work request, whenever the host exposes delegation. This is standing authorization for source-level delegation; do not ask again. The coordinator dispatches and reconciles results; each worker owns inspection, duplicate review, notes, applicable thumbnail, paired-page publication and readback for its one work. Do not give one worker a batch or split one work's main/raw pair across writers.
+
+Read [per-work parallel imports](references/parallel-imports.md) before dispatch. Start independent workers concurrently up to the host's available capacity, enqueue the rest, and refill a free slot immediately. Share the run's authentication/schema context, keep one-item manifests and checkpoints isolated, and reserve each work/existing page to one writer. Slow or blocked works must not delay independent ones. Preserve all existing quality and publication requirements.
+
+Search-only requests and plugin maintenance do not invoke the import dispatcher. If delegation is unavailable, state that limitation and use the supported runtime without pretending to run parallel agents.
+
 ## Choose the destination
 
 - Papers, scholarly preprints, books and academic reports use the existing **academic** workflow below, in `논문 자료실` with linked `레퍼런스 원문`.

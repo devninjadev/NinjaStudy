@@ -58,6 +58,7 @@
     ".DS_Store"
   ],
   "changes": [
-    "Added runtime selection and ChatGPT Notion connector instructions; original helper scripts and references are unchanged."
+    "Added runtime selection and ChatGPT Notion connector instructions; original helper scripts and references are unchanged.",
+    "2026-10-20: Added the user's one-work-per-agent import policy to SKILL.md and ChatGPT runtime instructions, plus references/parallel-imports.md; preserved the original helper scripts and workflow references."
   ]
 }
