@@ -40,7 +40,9 @@
     }
   ],
   "adapted_files": [
-    "SKILL.md"
+    "SKILL.md",
+    "references/workflow.md",
+    "scripts/archive.py"
   ],
   "preserved_files": [
     "references/limits.md",

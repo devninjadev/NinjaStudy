@@ -1,5 +1,6 @@
 """Prepare lossless text batches, then archive reviewed references through ntn."""
 import argparse
+import fcntl
 import hashlib
 import json
 import mimetypes
@@ -136,6 +137,48 @@ def api(path, method="GET", body=None, file=None):
     return result
 
 
+def author_directory(main_schema):
+    prop = main_schema["properties"]["저자"]
+    if prop["type"] != "relation":
+        raise ValueError("Expected a 저자 relation to the author directory")
+    source_id = prop["relation"]["data_source_id"]
+    schema = api("v1/data_sources/" + source_id)
+    title_key = next(p["id"] for p in schema["properties"].values() if p["type"] == "title")
+    return source_id, title_key
+
+
+def resolve_author(directory, name):
+    source_id, title_key = directory
+    # Separate per-work processes on this host may share a new author.
+    lock_key = digest(encoded([source_id, name.casefold()]))
+    lock_dir = Path(tempfile.gettempdir()) / "notion-reference-curator-authors"
+    lock_dir.mkdir(mode=0o700, exist_ok=True)
+    with (lock_dir / lock_key).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        query = {"filter": {"property": title_key, "title": {"equals": name}}, "page_size": 2}
+        result = api(f"v1/data_sources/{source_id}/query", "POST", query)
+        rows = result["results"]
+        if len(rows) > 1 or result.get("has_more"):
+            raise ValueError(f"Multiple author pages match {name}. Resolve identity before publishing.")
+        if rows:
+            return rows[0]["id"]
+        body = {"parent": {"data_source_id": source_id}, "properties": {title_key: {"title": rich(name)}}}
+        return api("v1/pages", "POST", body)["id"]
+
+
+def linked_author_ids(page):
+    prop = page["properties"]["저자"]
+    if not prop.get("has_more"):
+        return [item["id"] for item in prop["relation"]]
+    path = f"v1/pages/{page['id']}/properties/{prop['id']}?page_size=100"
+    result = api(path)
+    ids = [item["relation"]["id"] for item in result["results"]]
+    while result.get("has_more"):
+        result = api(path + "&start_cursor=" + result["next_cursor"])
+        ids.extend(item["relation"]["id"] for item in result["results"])
+    return ids
+
+
 def children(page):
     result, cursor = [], None
     while True:
@@ -202,8 +245,11 @@ def validate(m):
         keys.add(i["key"])
         if i["coverage"] not in {"full", "alternate_edition", "excerpt", "missing"} or not 0 <= i["confidence"] <= 1 or not i["evidence"]:
             raise ValueError("Invalid LLM decision")
-        if i["coverage"] != "missing" and not Path(i["pdf"]).is_file():
-            raise ValueError("Missing source PDF")
+        if i["coverage"] not in {"full", "alternate_edition"}:
+            raise ValueError(f"전문 미확보로 등록 실패: {i['title']} ({i['coverage']}); no reference writes permitted")
+        source = Path(i["pdf"]) if i.get("pdf") else None
+        if source is None or not source.is_file() or source.stat().st_size == 0:
+            raise ValueError(f"전문 미확보로 등록 실패: {i['title']}; missing or empty source PDF")
         if len(i["url"]) > 2000:
             raise ValueError("URL exceeds limit")
         if i.get("evaluation_ratings"):
@@ -213,6 +259,8 @@ def validate(m):
 
 
 def prepare(m, run):
+    # Recheck even when called directly or resuming a pre-policy cached plan.
+    validate(m)
     path = run / "plan.json"
     fingerprint = digest(encoded(m))
     if path.exists():
@@ -262,6 +310,17 @@ def prepare(m, run):
 
 
 def publish(m, plan, run):
+    # Reject every ineligible item before any Notion API call or attachment.
+    validate(m)
+    if plan.get("manifest_hash") != digest(encoded(m)) or plan.get("extraction_version") != EXTRACTION_VERSION:
+        raise ValueError("Publication plan does not match the reviewed manifest/extraction policy")
+    if [p.get("key") for p in plan.get("items", [])] != [i["key"] for i in m["items"]]:
+        raise ValueError("Publication plan items do not match the reviewed manifest")
+    for i, p in zip(m["items"], plan["items"]):
+        if len(p.get("parts", [])) != 1 or not p["parts"][0]:
+            raise ValueError(f"Missing prepared full text: {i['title']}; no reference writes permitted")
+        if digest(Path(i["pdf"]).read_bytes()) != p.get("sha256"):
+            raise ValueError("PDF changed after preparation")
     journal_path = run / "receipt.json"
     state = json.loads(journal_path.read_text()) if journal_path.exists() else {}
     main_schema = api("v1/data_sources/" + m["main_source"])
@@ -270,6 +329,7 @@ def publish(m, plan, run):
         raise ValueError("Wrong source relation")
     if raw_schema["properties"]["📗 메인 페이지"]["relation"]["data_source_id"] != m["main_source"]:
         raise ValueError("Wrong reciprocal relation")
+    directory = author_directory(main_schema)
     cap = api("v1/users/me")["bot"]["workspace_limits"]["max_file_upload_size_in_bytes"]
 
     def once(key, fn):
@@ -320,7 +380,14 @@ def publish(m, plan, run):
                 raise ValueError(f"Thumbnail must be exactly 16:9: {key}")
         cover = upload(i["thumbnail"], key+":cover")
         print(f"Publishing {key}", flush=True)
-        props = {"이름": {"title": rich(i["title"])}, "저자": {"multi_select": [{"name": a} for a in i["authors"]]}, "URL": {"url": i["url"] or None}}
+        names = i["authors"]
+        if not isinstance(names, list) or any(not isinstance(n, str) or not n.strip() for n in names):
+            raise ValueError("authors must be a list of credited names")
+        names = list(dict.fromkeys(n.strip() for n in names))
+        if len(names) > 100:
+            raise ValueError("Byline exceeds single relation write limit; reconcile through reciprocal author links")
+        authors = list(dict.fromkeys(resolve_author(directory, name) for name in names))
+        props = {"이름": {"title": rich(i["title"])}, "저자": {"relation": [{"id": aid} for aid in authors]}, "URL": {"url": i["url"] or None}}
         for field, value in {"제목 (원문)":i["title"], "한국어 제목":i["korean_title"], "학술지":i["venue"], "doi":i["doi"], "AI 요약":i["summary"], "핵심적 주장과 근거들":i["claims"], "해당 논문의 성과와 중요성의 수준":i["importance"], "키워드":i["keywords"], "APA 인용":i["apa"], "MLA 인용":i["mla"]}.items():
             # The current library stores the original title in 이름. Some older
             # schemas also have a separate rich-text copy; preserve compatibility.
@@ -337,6 +404,13 @@ def publish(m, plan, run):
         else:
             body = {"parent": {"data_source_id": m["main_source"]}, "properties": props}
             mid = once(key+":main", lambda: api("v1/pages", "POST", body)["id"])
+        current_authors = linked_author_ids(api("v1/pages/" + mid))
+        expected_authors = list(dict.fromkeys(authors + current_authors))
+        if current_authors != expected_authors:
+            if len(expected_authors) > 100:
+                raise ValueError("Author relation union exceeds single write limit")
+            api("v1/pages/" + mid, "PATCH", {"properties": {
+                "저자": {"relation": [{"id": aid} for aid in expected_authors]}}})
         fid = upload(i["pdf"], key+":pdf") if i.get("pdf") else None
         raw_ids = []
         for n, content in enumerate(p["parts"], 1):
@@ -378,6 +452,8 @@ def publish(m, plan, run):
             image_block = {"object":"block", "type":"image", "image":{"type":"file_upload", "file_upload":{"id":cover}, "caption":rich(i["title"])}}
             append_verified(mid, [image_block] + note_blocks(i["notes"], i.get("evaluation_ratings")))
         verified_main = api("v1/pages/" + mid)
+        if not set(expected_authors).issubset(linked_author_ids(verified_main)):
+            raise RuntimeError("Author relation verification failed")
         if not i.get("existing_main_id") and children(mid)[0]["type"] != "image":
             raise RuntimeError("Body thumbnail missing after publish")
         if fid and not any(f["name"] == Path(i["pdf"]).name for f in verified_main["properties"]["원문 파일"]["files"]):
@@ -419,3 +495,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

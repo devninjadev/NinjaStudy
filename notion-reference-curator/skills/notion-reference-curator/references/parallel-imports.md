@@ -13,6 +13,7 @@ Standing user preference, 2026-10-20: database additions use one dedicated worke
 ## Worker: own one work end to end
 
 - Read SKILL.md and the relevant academic/scrap, limits and runtime references. Own exactly one work's source inspection, bibliographic verification, embedded-text extraction and any affected-page GPT transcription, duplicate decision, Korean notes, applicable ratings/thumbnail, preparation, publication and persisted readback.
+- For academic works, first obtain and inspect the complete intended text. If unavailable, return `failed` with `전문 미확보로 등록 실패`, the work's identifying details, source URL and reason; do not generate publication assets or create/update/link/attach either academic page. Do not substitute an abstract, excerpt or official summary. Preserve pre-existing records and return the failure promptly so independent complete works can continue.
 - Use a unique directory such as `<run-root>/<mode>/<work-key>/` outside the skill/repository. Keep the manifest's `items` array to one work. Keep its plan, receipts, source/transcript files, generated image and evidence there. Never share mutable manifests, receipts, append offsets or helper run directories with another worker.
 - Claim any confidently matched existing IDs through the coordinator before mutation. Preserve existing content and attachments. One worker writes both sides of its reciprocal relation; page body requests within that work remain ordered. Never create extra main/raw pages to work around concurrency or request limits.
 - Use only tools and authenticated capabilities actually available in that worker. If source/PDF access or image generation is only available to the coordinator, return the exact preparation or generation request; the coordinator performs that bounded step and returns its artifact to the same worker. Keep the distinct per-work GPT thumbnail and visual review requirements. Missing capability remains an explicit incomplete step.
@@ -21,8 +22,9 @@ Standing user preference, 2026-10-20: database additions use one dedicated worke
 
 ## Handoff and final reconciliation
 
-Each worker returns the work key/title/mode, status (`verified`, `partial`, `blocked` or `reused`), main/raw IDs and URLs, source/coverage and inspected duplicate scope, evidence/checkpoint location, completed verification and unresolved steps. A missing source must not produce an empty raw placeholder.
+Each worker returns the work key/title/mode, status (`verified`, `failed`, `partial`, `blocked` or `reused`), main/raw IDs and URLs if actually present, source/coverage and inspected duplicate scope, evidence/checkpoint location, completed verification and unresolved steps. Academic full-text acquisition failure is `failed`, never a partial registration or reuse; it produces no new main/raw IDs, reference writes or attachments. Report any read-only existing match separately. Other incomplete publication/verification steps and scrap captures retain their own status.
 
 The coordinator checks every requested work against the dispatch ledger, resolves duplicate ownership and reviews the persisted verification evidence. Reuse a complete worker readback instead of rerunning every expensive fetch. On missing or inconsistent evidence, inspect only the affected pages/steps; do not redo successful work. Never dispatch a replacement writer for an unresolved/uncertain create without reconciling the old receipt and remote state.
 
 Report verified registrations with their links and list incomplete works separately. Track slow/blocked works independently and continue all work that remains actionable. Do not claim a throughput multiplier from the number of agents; image tools, service limits and source length can still constrain elapsed time.
+

@@ -1,11 +1,24 @@
 ---
 name: notion-reference-curator
-description: Search and curate the user's Notion research sources. Archive papers and books in 논문 자료실 with linked 레퍼런스 원문; archive newspaper articles, social media posts, webpages, blogs and YouTube transcripts in 스크랩 자료실 with paired 스크랩 원문. Search source bodies as well as metadata, preserve provenance and coverage, and use Korean research notes and GPT anime thumbnails for academic works.
+description: Translate academic works into Korean on request and save linked translations in 한국어 레퍼런스 번역. Search and curate the user's Notion research sources. Archive papers and books in 논문 자료실 with linked 레퍼런스 원문; archive newspaper articles, social media posts, webpages, blogs and YouTube transcripts in 스크랩 자료실 with paired 스크랩 원문. Search source bodies as well as metadata, preserve provenance and coverage, and use Korean research notes and GPT anime thumbnails for academic works.
 ---
 
 # Notion Reference Curator
 
 Preserve the research-library workflow adapted from the local 연구실 에이전트 project. Read [references/workflow.md](references/workflow.md) for schema, writing and image requirements and [references/limits.md](references/limits.md) before publishing.
+
+## Requested Korean translations
+
+For an explicit request such as “이 논문 번역해줘”, “한국어 번역본을 올려줘”, or a combined request to register and translate a work, follow [Korean reference translation](references/korean-translation.md). This route applies to an already registered work as well as a new import. A library import, Korean research note, summary, or plugin maintenance request alone does not start a translation. Honor an explicitly different language, excerpt, or delivery destination.
+
+## Mandatory execution order for academic imports
+
+These checks apply to both the coordinator and the worker. The coordinator may share verified evidence with the worker. A plugin-only repair, inspection, or test never starts or resumes a live import.
+
+1. Select transport before the first Notion operation. On a host with a shell, run `command -v ntn`. If found, run `ntn doctor` and attempt a read-only CLI request against the intended database. Use the CLI throughout when that read succeeds. A zero doctor exit code alone does not establish authentication. Record the concrete reason before using the connector when CLI is missing or unauthenticated. Do not bypass a permission denial.
+2. Before creating either page, read references/workflow.md and references/limits.md and inspect a well-formed entry. Prepare the complete source, metadata and Korean body. Require these sections in order: 논문 개요, 논문 설명, 평가, 종합 평가, Citation. 평가 must be a native Notion table with the four named criteria in workflow.md, each with a star rating and a specific reason. Include both MLA and APA. Check the required writable bibliographic and assessment properties individually. An unavailable property must be reported explicitly.
+3. Before creating either page, generate the paper-specific thumbnail with GPT image generation, inspect the actual image and record its dimensions; ensure the artifact is accessible for upload. A prompt, an outstanding tool call or a worker's progress report cannot satisfy this check. Do not publish a placeholder pair while waiting.
+4. After publication, read both pages back. Verify that the very first main body block is the uploaded image, the five sections occur in order, the evaluation is an actual table with four rated rows, both citations and required properties are present, and the original text, PDF and reciprocal relation resolve. If verification fails, repair the existing pair and recheck, or report the exact outstanding item. Mark a work complete only from this readback. The coordinator must inspect the evidence before reporting success.
 
 ## Runtime selection: Codex and ChatGPT Chat
 
@@ -16,6 +29,15 @@ This packaged skill supports both the local CLI and the connected Notion app. Be
 - Do not switch transports to bypass a denied permission. If neither transport can access the destination, finish source inspection and prepare reviewable artifacts; report the inaccessible scope and pending writes.
 - GPT visual transcription is the same in both runtimes: embedded text first, then native GPT image understanding for affected pages. It is conversation-level agent work, not a helper OCR API.
 - Publication still requires the user's request to save the actual sources. Plugin installation, maintenance and capability checks authorize no reference creation.
+
+## Full text required before academic registration (user instruction, 2026-11-04)
+
+- Inspect and secure the complete text of the intended academic work before any reference-library mutation. An abstract, bibliographic record, review, preview, excerpt or summary of the work does not satisfy this requirement. Complete publisher HTML is acceptable; a PDF link or filename alone is not evidence of access or completeness.
+- If the full text cannot be obtained, mark that work **failed: full text unavailable** (`전문 미확보로 등록 실패`) and tell the user its title, verified identifying details, source URL and concrete access/completeness problem. Do not count it as registered, reused or partially successful. Report failures in the chat/run ledger, without creating a reference record to hold the failure.
+- For a failed work, create neither a main entry in `논문 자료실` nor a page in `레퍼런스 원문`. Do not attach abstracts/excerpts, add source-page relations, upload files/thumbnails, or update an existing entry as a substitute for full text. Existing records remain untouched; this prospective rule does not authorize retrospective deletion.
+- Apply the gate in Codex, ChatGPT and every worker before generating publication assets or writing either side of a pair, including reuse and resumed runs. Continue independent works whose complete text is available. A later user-supplied full text can reopen the failed work after completeness and duplicate review.
+- Only reviewed `full` or `alternate_edition` coverage is eligible for academic publication. `alternate_edition` must be a complete inspected edition of the intended work with its differences disclosed; do not relabel an abstract, abridgment or official summary as an alternate edition. `excerpt` and `missing` describe failed acquisition only and must stay out of publication manifests. A separately requested summary document is its own source, never a substitute for the underlying work.
+- This rule supersedes older instructions allowing bibliographic-only or incomplete-source registration. Search-only discovery may still report incomplete candidates with their limits; it creates no library entries. Scrap mode retains its separate capture rules.
 
 ## Default imports: one work per agent (user preference, 2026-10-20)
 
@@ -31,6 +53,10 @@ Search-only requests and plugin maintenance do not invoke the import dispatcher.
 - Newspaper articles, social media posts, webpages, blogs and YouTube transcripts use **scrap** mode: reading notes in `스크랩 자료실` and captured original text in the separate `스크랩 원문` DB, joined by reciprocal `스크랩 원문` / `스크랩 항목` relations. Read [references/scrap-workflow.md](references/scrap-workflow.md) when collecting, searching or archiving these sources.
 - Classify from the inspected source and user's intent, not file extension, URL keywords or whether a PDF exists. A journal paper hosted on a webpage remains academic; a newspaper PDF remains a scrap. Distinguish a social post from the article it links to. If both are requested, keep separate items with their own provenance.
 - A mixed request uses separate academic and scrap manifests/run directories. Do not put scraps in the academic library or its academic raw DB, or move existing records. Inspect the user-approved scrap pair instead of creating another raw DB. Skill maintenance itself does not authorize reference uploads.
+
+## Academic author relations
+
+Academic author credits are page relations. Inspect the live `저자` relation, follow its target data source, and query the title property for each credited person or organization. Reuse the verified page for the same author, create a missing author once, and preserve byline order and existing links. When names collide or identity is uncertain, resolve from the work and existing author pages before writing. Never write author names as select options. The coordinator serializes shared-author resolution across parallel workers; workers may use the reviewed name-to-page-ID mapping. Verify every author ID from the saved work, including paginated relation values. A missing permission, ambiguous identity or truncated read blocks completion.
 
 ## Academic outcome
 
@@ -61,18 +87,20 @@ Search-only requests and plugin maintenance do not invoke the import dispatcher.
 1. Confirm authentication using `ntn doctor`; retrieve the live main data-source schema and follow its relation to the original-text data source. Use saved CLI credentials without reading or printing tokens. Recheck IDs from the workflow reference.
 2. Inspect each actual source. Determine type, original language, edition, completeness, OCR needs, and duplicate candidates using LLM reasoning over title, author, DOI, pages and content. Exact identifiers and queries retrieve candidates; do not implement keyword-based semantic classification.
    For international literature, distinguish the language of the original body from the author's country, case-study country, and abstract language. After checking the live schema, populate `문서 작성 언어` with the original body's language. Do not infer publication dates from received/revised dates, search-engine timestamps, or PDF generation dates. Compare substantive differences between publisher HTML and PDF, retain the selected edition's content, and record discrepancies instead of silently merging rows or correcting the author's reported results.
-3. Write a reviewed manifest as described below. The LLM must provide evidence and explicit uncertainty. Missing text is `missing`; an excerpt remains `excerpt`. Never present abstracts, reviews or previews as a complete source.
+3. Apply the full-text gate before preparing any publication manifest or asset. If only metadata, an abstract, excerpt or summary is available, report `전문 미확보로 등록 실패` and stop that work without library writes. For complete sources, write a reviewed manifest with evidence of the inspected edition and completeness; never present abstracts, reviews or previews as a complete source.
 4. Search both databases under the search rules above and retrieve plausible existing entries before creating. Reuse a confidently matched work and preserve its existing content. For ambiguous matches, continue independent items and ask a focused question. Supply `existing_main_id` for a reviewed reuse. The upload helper does not make semantic duplicate decisions.
 5. Produce Korean notes following the workflow reference, grounded in the supplied pages plus identified contextual sources. Do not claim to have read pages not inspected. Generate the GPT thumbnail and retain its actual local file path. Load the imagegen skill for execution guidance.
    Always include the four-row qualitative star-rating table used by existing library entries and an integer `importance_stars` (1-5) for the DB select. These are classification judgments, not precise bibliometric scores. Do not refuse the classification merely because exact citation metrics are unavailable. Native Notion evaluation tables must be verified after publication; plain Markdown pipe text is not a substitute.
 6. Run the helper `prepare` (local only), review `plan.json`, extraction coverage and source snippets, then run `publish` only when the user requested Notion upload. Creating this skill alone is not authorization to publish references.
-7. Verify the linked pages, each uploaded block's text/order, and PDF attachment. Record returned page URLs in the durable run directory. Report partial/missing sources separately, and report any uncompleted thumbnail or extraction work.
+7. Verify the linked pages, each uploaded block's text/order, and PDF attachment. Record returned page URLs in the durable run directory. Report failed full-text acquisition separately with the reason and confirmation that no reference entry/page was created or linked; distinguish any later publication/verification failures.
 
 ## Academic manifest and commands
 
 Manifest: JSON object with `main_source`, `raw_source`, and `items`. Each item has its own distinct local `thumbnail` path (16:9), `key`, `title`, `authors` (array), `year`, `korean_title`, `venue`, `url`, `doi` (empty if unverified), `summary`, `claims`, `importance`, `keywords`, `apa`, `mla`, `notes` (complete Korean Markdown), `coverage` (`full`, `alternate_edition`, `excerpt`, `missing`), `evidence`, `confidence` (0..1), optional `pdf` path and `existing_main_id`. `reviewed` must be true after an LLM reviews metadata, coverage and duplicate candidates. Do not fabricate dates: a year alone is stored in notes, not as January 1.
 
-For new academic entries, provide `importance_stars` and `evaluation_ratings`: four ordered objects with `label`, integer `stars` (1-5), and a substantive `reason`. Labels are `논문·저서의 저명성`, `저자의 저명성`, `게재 학술지·출판사의 수준`, `종합 별점평가`. Include one `## 평가` heading in `notes`; the helper inserts a native three-column Notion table there and reads back its nested rows. The last row must match `importance_stars`. Do not put pipe-table text into `notes`. Legacy manifests remain readable, but a new entry is not complete without the native table.
+For publication, `coverage` must be `full` or a complete inspected `alternate_edition`. The local helper rejects `excerpt` and `missing` before preparation or any Notion call, including old cached plans and reuse. Keep failed acquisition in a separate local run ledger/chat report, not in `items`. The helper validates declared coverage; the agent must inspect the source to justify that declaration.
+
+For new academic entries, provide `importance_stars` and `evaluation_ratings`: four ordered objects with `label`, integer `stars` (1-5), and a substantive `reason`. Labels are `논문·저서의 저명성`, `저자의 저명성`, `게재 학술지·출판사의 수준`, `종합 별점평가`. Include one `## 평가` heading in `notes`; the helper inserts a native three-column Notion table there and reads back its nested rows. The last row must match `importance_stars`. Do not put pipe-table text into `notes`. Old manifests must also pass the current full-text gate; a new entry is not complete without the native table.
 
 The existing academic manifest remains compatible without a `mode` field; `mode: "academic"` is also accepted. `mode: "scrap"` selects the separate paired scrap path and manifest described in [scrap-workflow.md](references/scrap-workflow.md).
 

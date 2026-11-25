@@ -23,6 +23,8 @@ For database additions, apply the [per-work parallel import policy](parallel-imp
 
 ## Source inspection, PDF text and GPT visual transcription
 
+Full-text gate (2026-11-04): obtain and inspect the complete intended academic work before any create, attachment, relation or existing-entry update. An abstract, preview, excerpt, review, bibliographic record or official summary is insufficient. Complete publisher HTML may qualify after inspection. If full text remains unavailable, report `전문 미확보로 등록 실패` with the title, verified identifiers, source URL and reason; create neither academic page and attach/link nothing. Preserve existing records, report the failure in chat/the run ledger, and continue independent complete works. Apply this before thumbnail generation and again before publishing or resuming. Do not bypass the gate by calling an incomplete source an alternate edition or by writing directly through the connector.
+
 Inspect the actual supplied source, original language, edition and pages. Preserve original bytes when files are available. A file reference or excerpt supplied by the host does not prove that its complete PDF has been inspected.
 
 Prefer embedded PDF text. If Python/file access is available, `pypdf` can extract embedded text and an available renderer can create page images; use `pdftotext` when it is actually installed. The bundled CLI helper still requires `pdftotext`; if that executable is absent, perform offline extraction and connector preparation directly rather than pretending the helper ran. Rendering is not OCR.
@@ -52,7 +54,7 @@ Generate one approximately 16:9 thumbnail per academic work using the host's bui
 
 ## Publish and read back
 
-1. Publish only when the user asked to save the actual sources. Search-only and plugin-maintenance requests cause no reference writes.
+1. Publish only when the user asked to save the actual sources and full text has passed the academic gate. Missing/incomplete academic text is a failed acquisition with zero reference writes, including reuse. Search-only and plugin-maintenance requests cause no reference writes.
 2. Inspect the destination and existing item before each mutation. Checkpoint `create: pending` before a create when possible; capture returned page IDs immediately. A timeout, uncertain create or append requires remote inspection, not a retry. Never create a replacement page just because the first request's result is unknown.
 3. Use `create_pages` with the confirmed `data_source_id` and exact live properties. Academic works and captured scraps each have one main and one raw page; do not create an empty raw placeholder for missing text. Preserve existing titles, notes, assets and links when reusing records.
 4. Create the reviewed main body with its thumbnail first for academic mode; put original text and the original attachment in the raw page. Use the reciprocal relation properties for navigation. Do not add internal page links or mentions to the body. Relations may auto-populate their inverse; read both pages and verify rather than inserting duplicates.
@@ -62,3 +64,8 @@ Generate one approximately 16:9 thumbnail per academic work using the host's bui
 8. The final receipt identifies runtime/transport, created vs reused pages, their URLs, input hashes where measured, inspected PDF/GPT page numbers, coverage, relations, body/file/thumbnail/table checks, and unresolved limits. Keep `verified`, `raw_verified`, `raw_file_verified`, `relation_verified` and coverage honest; mark a check false or unavailable if it was not completed.
 
 Plugin installation and account creation do not prove a live archival run. A read-only database fetch proves only the recorded schema/read access. Preserve this distinction in reports.
+
+
+## Academic author relations
+
+Academic author credits are page relations. Inspect the live `저자` relation, follow its target data source, and query the title property for each credited person or organization. Reuse the verified page for the same author, create a missing author once, and preserve byline order and existing links. When names collide or identity is uncertain, resolve from the work and existing author pages before writing. Never write author names as select options. The coordinator serializes shared-author resolution across parallel workers; workers may use the reviewed name-to-page-ID mapping. Verify every author ID from the saved work, including paginated relation values. A missing permission, ambiguous identity or truncated read blocks completion. Read all relation values before merging. If a connector cannot retrieve a complete relation or write the complete union, report the affected work and leave its existing links intact.

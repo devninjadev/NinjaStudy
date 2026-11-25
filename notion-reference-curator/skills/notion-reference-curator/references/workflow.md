@@ -5,9 +5,9 @@ Verified 2026-09-17 through the user's authenticated Notion CLI.
 - Main database: `68218d3e-89dc-4113-9e94-28135279af6b`; data source: `0888a1e1-1236-41bf-b3eb-80aa642e19d1`; title: 논문 자료실.
 - Raw database: `2dd2f5b1-4f3b-80fa-b550-f412c561fedb`; data source: `2dd2f5b1-4f3b-80f6-82ae-000bf42d8127`.
 - Both title properties: `이름`. Main relation: `🏴‍☠️ 레퍼런스 원문`. Reciprocal relation: `📗 메인 페이지`.
-- Main writable metadata: `제목 (원문)`, `한국어 제목`, `저자` (multi_select), `학술지`, `doi`, `URL`, `AI 요약`, `핵심적 주장과 근거들`, `해당 논문의 성과와 중요성의 수준`, `키워드`, `APA 인용`, `MLA 인용`, `원문 파일` (files). Do not write rollups or assume future schema compatibility.
+- Main writable metadata: `제목 (원문)`, `한국어 제목`, `저자` (relation to the author data source, one page ID per credited author), `학술지`, `doi`, `URL`, `AI 요약`, `핵심적 주장과 근거들`, `해당 논문의 성과와 중요성의 수준`, `키워드`, `APA 인용`, `MLA 인용`, `원문 파일` (files). Do not write rollups or assume future schema compatibility.
 - Existing unrelated relations, notes and files must be preserved. A user's request to import references does not authorize wholesale replacement of existing entries.
-- One main entry and one original-text page per work. Request-size limits are handled by repeated append calls to that same original-text page, not by creating extra pages. A missing source has no original-text page.
+- One main entry and one original-text page per eligible work. Request-size limits are handled by repeated append calls to that same original-text page, not by creating extra pages. Since 2026-11-04, full text is a prerequisite: if unavailable, fail the work and report it without creating either entry/page, adding relations or attaching substitute material, including to an existing record.
 
 ## Korean research note
 
@@ -15,11 +15,11 @@ Adapted from 연구실 에이전트/논문정리프롬프트.txt, not blindly ex
 
 1. 논문 개요: original/Korean title, authors, journal or book publisher, actual publication precision, DOI, supplied edition, completeness and source.
 2. 논문 설명: research question, conceptual background, method/model, main claims and evidence, scope and limitations. Theoretical work is not an experiment; do not invent samples or results.
-3. 평가: required native Notion table with four rows: 논문·저서의 저명성, 저자의 저명성, 게재 학술지·출판사의 수준, 종합 별점평가. Fill every row with a 1-5 star qualitative classification and a specific reason, matching the existing The Media Equation entry. Also populate the main DB `논문의 중요성 수준` select and `해당 논문의 성과와 중요성의 수준` rich text, as in Portfolio Selection. The user wants a useful library classification, not a precise bibliometric measurement. Research enough context to judge; do not leave ratings blank or write 미평가 simply because exact citation counts or impact factors were not gathered. Never fabricate those metrics. Separate reputation from validity and source availability; a missing PDF does not prevent a reasoned provisional bibliographic classification.
+3. 평가: required native Notion table with four rows: 논문·저서의 저명성, 저자의 저명성, 게재 학술지·출판사의 수준, 종합 별점평가. Fill every row with a 1-5 star qualitative classification and a specific reason, matching the existing The Media Equation entry. Also populate the main DB `논문의 중요성 수준` select and `해당 논문의 성과와 중요성의 수준` rich text, as in Portfolio Selection. The user wants a useful library classification, not a precise bibliometric measurement. Research enough context to judge; do not leave ratings blank or write 미평가 simply because exact citation counts or impact factors were not gathered. Never fabricate those metrics. Separate reputation from validity. Provisional bibliographic judgments during discovery do not authorize registration: the complete text must be secured first.
 4. 종합 평가: evaluate the paper on its own terms and distinguish the original author's claim from the curator's appraisal. Do not introduce the user's current project, manuscript or collection rationale unless explicitly requested. Reputation is not proof of validity.
 5. Citation: MLA and APA, differentiating original publication from downloaded reprint/excerpt.
 
-For incomplete sources, restrict analysis to available text and verified metadata. Keep bibliographic-only entries for missing material without creating an empty page falsely labeled full text.
+For incomplete sources, report `전문 미확보로 등록 실패` with the title, verified identifiers, source link and concrete reason in chat/the local run ledger. Do not publish bibliographic-only entries, abstract/excerpt pages, placeholder relations or attachments. Inspect a complete source before reopening the work. Preserve existing records unless the user separately requests cleanup. This supersedes the earlier bibliographic-only fallback.
 
 Standalone focus (user preference, 2026-09-20): explain each work independently of the current research context. Exclude project-comparison questions, manuscript-specific originality judgments and collection rationale from the explanation, summary and evaluation properties unless the user expressly asks for them.
 
@@ -86,3 +86,4 @@ Original PDF stays unchanged and attached; Notion text complements its figures a
 Legacy `apple_documents` and `pdf_expert` are supported only for an explicit current user request, not automatic recovery or reuse of an old manifest. Apple requires macOS 26+ and Xcode. PDF Expert requires a separate saved copy with matching page count/order and `pdf_expert_pdf`, actual `pdf_expert_ocr_pages`, `pdf_expert_reason`, and `pdf_expert_reviewed: true`. The helper never launches its UI. If legacy recognition fails, return to the embedded/GPT route; do not start another OCR tool automatically.
 
 Changing input, extraction engine, policy or transcript requires a new run directory. Old caches are rejected. A completed `prepare` still requires LLM review of missing pages, duplicated text, reading order and significant uncertainties before authorized publication. Creating/updating the skill does not authorize Notion uploads or local vector indexing.
+
