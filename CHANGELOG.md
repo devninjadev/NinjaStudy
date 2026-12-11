@@ -1,5 +1,48 @@
 # Changes
 
+## 2.1.1 · 저장소 링크와 게시 검증
+
+GitHub 저장소 링크를 NinjaStudy로 갱신했습니다. 게시할 자료실을 검토한 ID로 확인하고, 중단된 원문 정리를 안전하게 재개합니다.
+
+## 2.1.0 · 자료실 설치
+
+새 워크스페이스에 빈 연구 자료실을 구성하는 설치 스킬을 추가했습니다. 기존 자료실은 선택한 시작 페이지와 실제 연결을 따라 찾습니다.
+
+## 2.0.0 · NinjaStudy
+
+연구 상담 라우터와 분야별 지도 스킬을 추가하고 문헌 등록과 검색을 독립 스킬로 분리했습니다. 기존 자료실과 원문 검증 규칙을 이어갑니다.
+
+## 1.0.11
+
+- Add `write-thesis` for choosing a first section and drafting thesis prose from existing research material.
+- Use Curator's registered-source rules and missing-source handoff for drafts.
+
+## 1.0.10
+
+- Help users choose what to search for, understand a difficult source, or decide where to start a thesis.
+- Keep direct search, reading, and drafting available on request.
+
+## 1.0.9
+
+- Guide users from meeting leads to full-text registration when they ask for a proposal or draft.
+- Continue drafting parts that can proceed while missing sources are acquired and verified.
+
+## 1.0.8
+
+- Add web exploration for meetings and research ideation.
+- Use verified Notion originals for evidence in proposals, drafts, and final texts. Keep discussion leads outside those documents until registration and readback.
+
+## 1.0.7
+
+- Limit research search, reading, and citations to evidence verified in registered Notion originals.
+- Retain source links, edition, and passage locators across research revisions. Flag citations when the stored source changes or cannot be verified.
+
+## 1.0.6
+
+- Add separately callable skills for reference search, source reading, and thesis planning.
+- Share the Notion library search rules with the existing Curator workflow.
+- Validate each bundled skill entry and its cross-references when building the private ZIP.
+
 ## 1.0.1 — 2026-10-20
 
 - Default authorized Notion additions to one dedicated worker agent per distinct work, including single-work requests when delegation is available.

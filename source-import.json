@@ -42,7 +42,10 @@
   "adapted_files": [
     "SKILL.md",
     "references/workflow.md",
-    "scripts/archive.py"
+    "scripts/archive.py",
+    "references/scrap-workflow.md",
+    "scripts/scrap.py",
+    "scripts/test_scrap.py"
   ],
   "preserved_files": [
     "references/limits.md",
@@ -61,6 +64,7 @@
   ],
   "changes": [
     "Added runtime selection and ChatGPT Notion connector instructions; original helper scripts and references are unchanged.",
-    "2026-10-20: Added the user's one-work-per-agent import policy to SKILL.md and ChatGPT runtime instructions, plus references/parallel-imports.md; preserved the original helper scripts and workflow references."
+    "2026-10-20: Added the user's one-work-per-agent import policy to SKILL.md and ChatGPT runtime instructions, plus references/parallel-imports.md; preserved the original helper scripts and workflow references.",
+    "Resolve the current NinjaStudy page and its reciprocal data sources for archive, scrap, search and translation."
   ]
 }

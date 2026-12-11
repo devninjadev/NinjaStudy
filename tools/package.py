@@ -8,17 +8,19 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = 'notion-reference-curator'
+NAME = 'ninjastudy'
+# The personal plugin registry requires the original package key for in-place updates.
+REGISTRY_NAME = 'notion-reference-curator'
 
 
 def git(*args):
     return subprocess.check_output(['git', '-C', str(ROOT), *args])
 
 
-def validate(files):
+def validate(files, imports):
     prefix = NAME + '/'
     manifest = json.loads(files[prefix + 'plugin.json'])
-    if manifest['name'] != NAME or not re.fullmatch(r'\d+\.\d+\.\d+', manifest['version']):
+    if manifest['name'] != REGISTRY_NAME or not re.fullmatch(r'\d+\.\d+\.\d+', manifest['version']):
         raise ValueError('Plugin identity and version must be valid')
     if set(manifest) & {'skills', 'mcpServers', 'apps', 'interface'}:
         raise ValueError('Client fields belong in extensions')
@@ -35,10 +37,21 @@ def validate(files):
     apps = json.loads(files[apps_path])
     if apps != {'apps': {'notion': {'id': 'asdk_app_69c18c28f1188191bf5b8445c4ab0a2e', 'required': True}}}:
         raise ValueError('Notion binding changed without review')
-    skill_prefix = prefix + 'skills/' + NAME + '/'
-    skill = files[skill_prefix + 'SKILL.md'].decode('utf-8')
-    if not skill.startswith('---\nname: ' + NAME + '\n') or 'description:' not in skill.split('---', 2)[1]:
-        raise ValueError('Skill frontmatter does not match directory')
+    skills_root = prefix + 'skills/'
+    skill_names = {path.removeprefix(skills_root).split('/', 1)[0]
+                   for path in files if path.startswith(skills_root)}
+    if NAME not in skill_names:
+        raise ValueError('Missing NinjaStudy router')
+    for name in sorted(skill_names):
+        entry_path = f'{skills_root}{name}/SKILL.md'
+        if entry_path not in files:
+            raise ValueError(f'Missing skill entry: {entry_path}')
+        skill = files[entry_path].decode('utf-8')
+        frontmatter = re.match(r'\A---\n(.*?)\n---\n', skill, re.DOTALL)
+        if (not frontmatter
+                or not re.search(r'^name: ' + re.escape(name) + r'$', frontmatter[1], re.MULTILINE)
+                or not re.search(r'^description: [^\n]+$', frontmatter[1], re.MULTILINE)):
+            raise ValueError(f'Invalid frontmatter: {entry_path}')
     for path, data in files.items():
         p = PurePosixPath(path)
         if '..' in p.parts or any(part in {'.DS_Store', '__pycache__', '.env', 'node_modules', 'runs', 'receipts'} for part in p.parts) or p.suffix == '.pyc':
@@ -56,11 +69,10 @@ def validate(files):
                         parts.append(part)
                 if '/'.join(parts) not in files:
                     raise ValueError(f'Missing relative link in {path}: {link}')
-    imports = json.loads((ROOT / 'source-import.json').read_text())
     for entry in imports['files']:
         if entry['path'] in imports['adapted_files']:
             continue
-        actual = hashlib.sha256(files[skill_prefix + entry['path']]).hexdigest()
+        actual = hashlib.sha256(files[f"{skills_root}register-reference/{entry['path']}"]).hexdigest()
         if actual != entry['sha256']:
             raise ValueError(f'Original helper/reference changed: {entry["path"]}')
     return manifest
@@ -73,7 +85,7 @@ def main():
     if git('status', '--porcelain').strip():
         raise ValueError('Commit reviewed source before packaging')
     commit = git('rev-parse', 'HEAD').decode().strip()
-    paths = git('ls-tree', '-r', '-z', 'HEAD', '--', NAME).split(b'\0')
+    paths = git('ls-tree', '-r', '-z', commit, '--', NAME).split(b'\0')
     files = {}
     for record in paths:
         if not record:
@@ -83,7 +95,8 @@ def main():
         if mode not in {b'100644', b'100755'} or kind != b'blob':
             raise ValueError('Only ordinary files may be packaged')
         files[path.decode()] = git('cat-file', 'blob', oid.decode())
-    manifest = validate(files)
+    imports = json.loads(git('show', f'{commit}:source-import.json'))
+    manifest = validate(files, imports)
     args.output.mkdir(parents=True, exist_ok=True)
     archive = args.output / f'{NAME}-{manifest["version"]}.zip'
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as out:
