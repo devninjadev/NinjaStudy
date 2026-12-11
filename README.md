@@ -1,6 +1,6 @@
 # Notion Reference Curator
 
-문헌 검색, 원문 읽기, 학위논문 계획과 Notion 자료 보존을 한 패키지에서 수행하는 개인용 연구 플러그인입니다.
+문헌 검색, 원문 읽기, 학위논문 계획과 집필, Notion 자료 보존을 한 패키지에서 수행하는 개인용 연구 플러그인입니다.
 
 ## 사용
 
@@ -12,11 +12,12 @@
 | [`search-references`](notion-reference-curator/skills/search-references/SKILL.md) | “관광지 평가를 연구하려는데, 자료실에서 뭘 먼저 읽어야 할지 모르겠어.” |
 | [`read-reference`](notion-reference-curator/skills/read-reference/SKILL.md) | “이 논문을 내 주장에 어디까지 쓸 수 있을까?” |
 | [`plan-thesis`](notion-reference-curator/skills/plan-thesis/SKILL.md) | “이 주제로 논문을 쓰고 싶은데 어디서 시작하면 좋을까?” |
+| [`write-thesis`](notion-reference-curator/skills/write-thesis/SKILL.md) | “조사 메모는 있는데 초고를 어디부터 쓰면 좋을까?” |
 | [`notion-reference-curator`](notion-reference-curator/skills/notion-reference-curator/SKILL.md) | “이 논문을 원문과 한국어 연구 메모를 갖춰 자료실에 등록해줘.” |
 
 학술 자료는 `논문 자료실` ↔ `레퍼런스 원문`, 비학술 자료는 `스크랩 자료실` ↔ `스크랩 원문`으로 보존합니다. 각 자료마다 본 항목과 실제 확보한 원문 항목을 연결합니다. 원문이 없으면 빈 원문 페이지를 만들지 않습니다.
 
-어디에서 막혔는지 말하면 Curator가 지금 내려야 할 판단과 해볼 만한 다음 행동을 제안합니다. 문헌 찾기, 원문 설명, 목차 쓰기를 맡기면 요청한 결과까지 작성합니다.
+어디에서 막혔는지 말하면 Curator가 지금 내려야 할 판단과 해볼 만한 다음 행동을 제안합니다. 문헌 찾기, 원문 설명, 목차나 초고 쓰기를 맡기면 요청한 결과까지 작성합니다.
 
 회의와 아이디어 탐색에는 웹 검색을 사용할 수 있습니다. 확인한 범위와 링크를 공유해 다음에 읽거나 등록할 후보를 고릅니다. 연구계획서, 초안, 본안의 근거는 자료실에 등록된 원문에서 확인합니다. 새 자료는 등록을 마치고 연결된 원문을 다시 읽은 뒤 문서에 사용합니다. 인용에는 자료실 항목과 원문 링크, 판본, 해당 구절의 위치를 붙입니다. 문장을 수정할 때 같은 원문이 새 문장을 뒷받침하는지 확인합니다.
 

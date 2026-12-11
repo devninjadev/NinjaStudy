@@ -1,6 +1,6 @@
 ---
 name: notion-reference-curator
-description: Help the user decide what to look for, how to read a source, or where to start a thesis. Archive original sources and requested Korean translations in Notion.
+description: Help the user decide what to look for, understand a source, plan a thesis, or start drafting it. Archive original sources and requested Korean translations in Notion.
 ---
 
 # Notion Reference Curator
@@ -15,6 +15,7 @@ When the user is unsure how to proceed, choose the workflow for the decision the
 - To find registered papers, books, or evidence in the Notion library, use [search-references](../search-references/SKILL.md).
 - To examine a registered work or passage, use [read-reference](../read-reference/SKILL.md).
 - To refine a thesis question or outline, use [plan-thesis](../plan-thesis/SKILL.md).
+- When the user has notes or research material and is unsure what to write first, or asks for thesis prose, use [write-thesis](../write-thesis/SKILL.md).
 - For explicit Notion registration, scrap capture, or Korean translation, use the corresponding workflow below. When a request combines registration and document writing, verify the saved records before citing them. Apply the [registered evidence rules](references/registered-evidence.md) when writing or revising a research proposal, draft, or final text.
 
 ## Requested Korean translations

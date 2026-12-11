@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.11
+
+- Add `write-thesis` for choosing a first section and drafting thesis prose from existing research material.
+- Use Curator's registered-source rules and missing-source handoff for drafts.
+
 ## 1.0.10
 
 - Help users choose what to search for, understand a difficult source, or decide where to start a thesis.
