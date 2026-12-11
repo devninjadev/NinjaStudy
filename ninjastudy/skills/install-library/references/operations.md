@@ -1,4 +1,4 @@
-# Notion 설치 호출 순서
+# Notion CLI 설치 호출 순서
 
 아래 경로는 공개 Notion API 기준이다. CLI에서는 `ntn api v1/<경로>`를 쓴다. 예시의 환경변수나 꺾쇠 자리는 모두 이번 설치에서 읽은 실제 값으로 바꾼다. JSON 본문은 UTF-8 파일을 만들어 `-d @파일`로 건넨다. API 요청 형식은 `ntn api <경로> -X <메서드> --spec`으로 확인할 수 있다. [Notion의 보기 생성 문서](https://developers.notion.com/reference/create-view)
 
@@ -25,7 +25,7 @@
 ```json
 {
   "properties": {
-    "🏴‍☠️ 레퍼런스 원문": {
+    "🥷 레퍼런스 원문": {
       "type": "relation",
       "relation": {
         "data_source_id": "<raw_reference_source_id>",

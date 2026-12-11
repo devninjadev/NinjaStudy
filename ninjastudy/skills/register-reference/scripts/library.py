@@ -6,14 +6,25 @@ from urllib.parse import urlencode, urlsplit
 from uuid import UUID
 
 
+ORIGINAL_RELATION = "🥷 레퍼런스 원문"
+LEGACY_ORIGINAL_RELATION = "🏴‍☠️ 레퍼런스 원문"
+
+
 MAIN = {"papers": "논문 자료실", "scraps": "스크랩 자료실"}
 RELATED = {
-    "originals": ("papers", "🏴‍☠️ 레퍼런스 원문", "레퍼런스 원문"),
+    "originals": ("papers", ORIGINAL_RELATION, "레퍼런스 원문"),
     "translations": ("papers", "🇰🇷 한국어 레퍼런스 번역", "한국어 레퍼런스 번역"),
     "notes": ("papers", "📔 논문 읽기 노트", "논문 읽기 노트"),
     "authors": ("papers", "저자", "저자 목록"),
     "scrap_originals": ("scraps", "스크랩 원문", "스크랩 원문"),
 }
+
+
+def original_relation_name(properties):
+    matches = [name for name in (ORIGINAL_RELATION, LEGACY_ORIGINAL_RELATION) if name in properties]
+    if len(matches) != 1:
+        raise ValueError("Expected one forward relation to 레퍼런스 원문")
+    return matches[0]
 
 
 def uid(value):
@@ -89,6 +100,8 @@ def resolve(api, root_page=None, roles=None):
         if role not in wanted:
             continue
         source = schemas[owner]
+        if role == "originals":
+            name = original_relation_name(source["properties"])
         relation = source["properties"][name]["relation"]
         target = api("v1/data_sources/" + relation["data_source_id"])
         db_id = uid(target["parent"]["database_id"])

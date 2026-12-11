@@ -41,6 +41,37 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(library.resolve_root(api, url), item(8))
         api.assert_called_once_with("v1/pages/" + item(8))
 
+    def test_resolves_originals_through_either_forward_relation_with_exact_inverse(self):
+        root, papers, originals, paper_source, original_source = (item(n) for n in range(1, 6))
+        blocks = [{"type": "child_database", "id": papers, "child_database": {"title": "논문 자료실"}},
+                  {"type": "child_database", "id": originals, "child_database": {"title": "레퍼런스 원문"}}]
+        for name in (library.ORIGINAL_RELATION, library.LEGACY_ORIGINAL_RELATION):
+            with self.subTest(name=name):
+                paper = {
+                    "id": paper_source,
+                    "parent": {"database_id": papers},
+                    "properties": {name: {"relation": {
+                        "database_id": originals, "data_source_id": original_source,
+                        "dual_property": {"synced_property_name": "📗 메인 페이지"},
+                    }}},
+                }
+                original = {
+                    "id": original_source,
+                    "parent": {"database_id": originals},
+                    "title": [{"plain_text": "레퍼런스 원문"}],
+                    "properties": {"📗 메인 페이지": {"relation": {
+                        "data_source_id": paper_source, "dual_property": {"synced_property_name": name},
+                    }}},
+                }
+                read = Mock(side_effect=[page(1, "NinjaStudy"), results(blocks),
+                            {"id": papers, "data_sources": [{"id": paper_source}]}, paper, original])
+                self.assertEqual(library.resolve(read, root, roles=("originals",))["roles"]["originals"],
+                                 {"database_id": originals, "data_source_id": original_source})
+
+    def test_does_not_choose_between_two_original_relations(self):
+        with self.assertRaisesRegex(ValueError, "Expected one forward relation"):
+            library.original_relation_name({library.ORIGINAL_RELATION: {}, library.LEGACY_ORIGINAL_RELATION: {}})
+
     def resolve_scrap_pair(self, target_parent, linked=False, inverse_target=None, raw_title="스크랩 원문"):
         db, raw_db, source, raw = (item(n) for n in range(10, 14))
         def single_source(target, inverse_name, key):
