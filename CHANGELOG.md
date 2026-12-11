@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.8
+
+- Add web exploration for meetings and research ideation.
+- Use verified Notion originals for evidence in proposals, drafts, and final texts. Keep discussion leads outside those documents until registration and readback.
+
 ## 1.0.7
 
 - Limit research search, reading, and citations to evidence verified in registered Notion originals.

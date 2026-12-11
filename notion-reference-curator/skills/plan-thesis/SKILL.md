@@ -9,8 +9,11 @@ Help the user turn a topic into a feasible, revisable thesis outline. This skill
 
 Apply the topic feasibility and provisional outline principles in Umberto Eco's *How to Write a Thesis* (MIT Press, 2015), sections 1.4 and 4.1. Check the fit with the user's interests and prior work, access to the sources, ability to interpret them, and experience with the method. Apply deadline and other project constraints the user provides. When the plan exceeds those constraints, suggest a narrower question or a smaller body of material.
 
-Start with a working title or question. For each proposed section, state its question or purpose, its role in the argument, the registered evidence available, and what still needs verification. Use [search-references](../search-references/SKILL.md) to locate support and apply the [registered evidence rules](../notion-reference-curator/references/registered-evidence.md) to new and carried-over citations. If no verified source is available, describe the evidence needed and keep proposed claims provisional.
+Start with a working title or question. For each proposed section, state its question or purpose, its role in the argument, and what needs verification.
+
+- During a meeting or an exploratory discussion, use [explore-research](../explore-research/SKILL.md) when the user wants to search the web or test an idea against a source. Report external findings as discussion leads with links.
+- When writing or revising an actual proposal, draft, or final text, use [search-references](../search-references/SKILL.md) for supporting sources and apply the [registered evidence rules](../notion-reference-curator/references/registered-evidence.md) to new and carried-over citations. Where verified support is missing, state the evidence needed and keep the idea provisional. In a combined request, report exploration leads alongside the document and use only verified registered evidence in the document.
 
 Keep the table of contents revisable as the research changes. Carry forward the user's decisions and their rationale when updating it. If the user gives only a topic, draft a provisional outline and note the few decisions that would most change its scope.
 
-Give the outline, the decisions that materially shaped it, and the next check most likely to change it. Use citations in the conversation or manuscript as leads to locate the registered originals. Accept a topic or outline as input without requiring a separate source artifact.
+Give the outline, the decisions that materially shaped it, and the next check most likely to change it. When drafting a document, use citations in the conversation or manuscript as leads to locate registered originals. Accept a topic or outline as input without requiring a separate source artifact.

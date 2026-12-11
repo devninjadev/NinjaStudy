@@ -9,10 +9,11 @@ Preserve the research-library workflow adapted from the local 연구실 에이�
 
 ## Select the workflow
 
+- For meetings, brainstorming, or preliminary web exploration, use [explore-research](../explore-research/SKILL.md).
 - To find registered papers, books, or evidence in the Notion library, use [search-references](../search-references/SKILL.md).
 - To examine a registered work or passage, use [read-reference](../read-reference/SKILL.md).
 - To refine a thesis question or outline, use [plan-thesis](../plan-thesis/SKILL.md).
-- For explicit Notion registration, scrap capture, or Korean translation, use the corresponding workflow below. When a request combines registration and evidence use, verify the saved records before citing them. Apply the [registered evidence rules](references/registered-evidence.md) to research outputs.
+- For explicit Notion registration, scrap capture, or Korean translation, use the corresponding workflow below. When a request combines registration and document writing, verify the saved records before citing them. Apply the [registered evidence rules](references/registered-evidence.md) when writing or revising a research proposal, draft, or final text.
 
 ## Requested Korean translations
 
