@@ -230,15 +230,23 @@ def retire_surplus_originals(state, key, main_id, main_source, raw_source, activ
     pages = [raw_page_for_work(page_id, raw_source, main_id, allow_trashed=True) for page_id in surplus]
     relation_name = "🏴‍☠️ 레퍼런스 원문"
     surplus_ids = {library.uid(p["id"]) for p in pages}
+
+    def read_relation_cleanup():
+        current = linked_relation_ids(page_in_source(main_id, main_source), relation_name)
+        retained = [item for item in current if library.uid(item) not in surplus_ids]
+        if retained != current and len(retained) > 100:
+            raise ValueError("Too many linked originals to remove legacy parts in one relation write")
+        return current, retained
+
+    current, retained = read_relation_cleanup()
+    changed = False
     for page in pages:
         if not trashed(page):
             api("v1/pages/" + page["id"], "PATCH", {"in_trash": True})
-    main = page_in_source(main_id, main_source)
-    current = linked_relation_ids(main, relation_name)
-    retained = [item for item in current if library.uid(item) not in surplus_ids]
+            changed = True
+    if changed:
+        current, retained = read_relation_cleanup()
     if retained != current:
-        if len(retained) > 100:
-            raise ValueError("Too many linked originals to remove legacy parts in one relation write")
         api("v1/pages/" + main_id, "PATCH", {"properties": {
             relation_name: {"relation": [{"id": item} for item in retained]}}})
         updated = linked_relation_ids(page_in_source(main_id, main_source), relation_name)

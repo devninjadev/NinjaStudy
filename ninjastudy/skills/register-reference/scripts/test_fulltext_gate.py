@@ -209,6 +209,23 @@ class LegacyOriginalRetirementTests(unittest.TestCase):
                                                  self.raw_source, [self.active_id], self.receipt)
             api.assert_called_once_with(f"v1/pages/{self.legacy_id}")
 
+    def test_checks_relation_write_capacity_before_trashing_any_page(self):
+        legacy = {"id": self.legacy_id, "parent": {"data_source_id": self.raw_source},
+                  "properties": {"📗 메인 페이지": {"relation": [{"id": self.main_id}]}}}
+        relation_name = "🏴‍☠️ 레퍼런스 원문"
+        links = [self.legacy_id] + [str(UUID(int=n)) for n in range(10, 111)]
+        main = {"id": self.main_id, "parent": {"data_source_id": self.main_source},
+                "properties": {relation_name: {"id": "originals", "has_more": True}}}
+        first = {"results": [{"relation": {"id": item}} for item in links[:100]],
+                 "has_more": True, "next_cursor": "remaining"}
+        last = {"results": [{"relation": {"id": item}} for item in links[100:]], "has_more": False}
+        with patch.object(archive, "api", side_effect=[legacy, main, first, last]) as api:
+            with self.assertRaisesRegex(ValueError, "Too many linked originals"):
+                archive.retire_surplus_originals(self.state, "work", self.main_id, self.main_source,
+                                                 self.raw_source, [self.active_id], self.receipt)
+            self.assertTrue(all(len(call.args) == 1 for call in api.call_args_list))
+        self.assertFalse(self.receipt.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
