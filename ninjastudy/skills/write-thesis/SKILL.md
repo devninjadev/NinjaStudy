@@ -1,24 +1,20 @@
 ---
 name: write-thesis
-description: Help a thesis writer start a draft, choose which section to write first, or turn research notes into thesis prose. Draft or revise the requested text when asked.
+description: 계획서·초고·본안의 실제 문장을 쓰거나 고친다. 메모에서 첫 문단을 시작하고 장 사이 논증과 인용을 점검할 때도 쓴다.
 ---
 
-# Write a thesis
+# 지금 쓸 수 있는 문단부터
 
-Apply the [research advice guide](../register-reference/references/research-advice.md). Use Umberto Eco's *How to Write a Thesis* (MIT Press, 2015), §5.2, for the choice of where to start. Let the available material and the job of each section determine writing order. The provisional outline records how the sections will fit together.
+막막하다는 말에는 이미 결정된 사실을 하나 찾아 그 사실로 시작할 수 있는 절과 첫 문장을 보여 준다. 사용자가 집필을 맡겼으면 요청한 범위의 원고를 직접 쓴다. 논문 전체를 정해진 순서로 통과시키지 않는다. 말투·용어·인용 양식과 수정 범위는 저자가 정한 것을 따른다.
 
-## Help the user start
+- 계획서에는 풀려는 문제, 가능한 답을 가를 자료와 판단 기준, 그 방법으로도 알기 어려운 점을 연결한다. 계획·이미 실시한 예비조사·예상 결과의 시제를 구별한다.
+- 초고에 인용만 이어지면 인용을 잠시 덮고 저자의 결론을 자기 말로 써 본다. 다시 원문을 열어 빠진 조건과 빌려온 표현을 찾는다. 고유 표현을 그대로 썼으면 직접 인용으로 표시하고 의역에도 출처를 단다. 근거와 결론 사이에서 독자가 물을 “왜?”에 한 문장으로 답한다.
+- 수정본에서는 각 문단이 실제로 한 일을 한 줄씩 요약해 본다. 서론이 약속한 질문에 결론이 답하는지, 결과보다 넓어진 부분이 어디인지 본다. 바뀐 개념·분모·대상·시제가 초록, 표 제목, 논의에 퍼졌는지 확인한다. 일부만 받은 경우 본 범위에 한해 고치고 연결된 위치를 알려 준다.
 
-Ask what the next paragraph needs to accomplish only when the research question, notes, and draft do not make it clear. For a user facing a blank page, identify a section they can start with the material they already have. A confirmed research procedure can anchor a methods paragraph. An inspected source passage can anchor a close reading. Suggest one first sentence or a short progression of ideas if it makes starting easier. If the user has collected responses and has yet to report an analysis, write about the confirmed collection procedure and suggest analysis as a next action.
+가령 “18명이 신청했고 11명이 면담했다”는 기록만 있으면 “면담 신청자 18명 중 11명이 면담에 참여했다”까지 쓸 수 있다. “7명이 중도 탈락했다”라고 고치면 참여 시작 여부와 이탈 시점을 새로 가정하게 된다. 그 구분이 연구에 중요하면 참여 기록에서 확인할 항목을 짚는다.
 
-If the user has yet to choose the research question or the document's structure, use [plan-thesis](../plan-thesis/SKILL.md) for that decision. Once they have a draft passage, suggest a reader check when useful. Ask what a reader could infer about the question, evidence, or procedure from the paragraph alone.
+## 원고와 근거를 함께 다루기
 
-## Draft or revise prose
+새로 쓰거나 옮긴 문헌 주장과 기존 인용에 [등록 원문 지침](../register-reference/references/registered-evidence.md)을 적용한다. [자료실](../search-references/SKILL.md)에서 출처를 찾고 해당 문장에 직접 연결한다. 인용 하나가 앞선 여러 주장을 모두 지지하는지 구절별로 확인한다. 확인용 링크와 위치는 원고 형식을 해치면 별도 대조 메모로 제공한다. 출처가 부족하면 [확보 안내](../register-reference/references/registered-evidence.md#prepare-missing-sources-for-a-document)를 따르고, 확인된 나머지 부분은 완성한다. 문장 교정만 요청했을 때도 미확인 출처를 보존하고 검증 상태를 원고 밖에서 알린다.
 
-Write the requested passage or document using the user's question, outline, and materials. Use only quantities, conditions, and outcomes confirmed for this study. Keep proposed procedures separate from completed work, and distinguish observations from interpretations. Revise within the requested scope and preserve the user's meaning and voice.
-
-Use the [registered evidence rules](../register-reference/references/registered-evidence.md) for document claims and [search-references](../search-references/SKILL.md) to locate eligible references. If a needed source is missing, follow the [source preparation handoff](../register-reference/references/registered-evidence.md#prepare-missing-sources-for-a-document) and draft the parts that can proceed from the user's confirmed choices or verified evidence. Treat missing methods details and unreported findings as gaps to confirm.
-
-Deliver the requested prose. When a gap affects the draft, identify the particular claim or sentence that depends on it and what would resolve it.
-
-If the paragraph depends on an unexplained figure, work from that figure using [structure-results](../structure-results/SKILL.md). If the evidence is clear but the claim overreaches, use [calibrate-claims](../calibrate-claims/SKILL.md). For examiner instructions attached to the draft, use [revise-from-feedback](../revise-from-feedback/SKILL.md).
+그림이 논리의 중심이면 [결과 구성](../structure-results/SKILL.md), 표현이 문제면 [주장 강도](../calibrate-claims/SKILL.md), 심사 의견이 있으면 [심사 대응](../revise-from-feedback/SKILL.md)을 함께 사용한다. 실제로 수정한 문장과 추가 분석 제안을 구별한다.

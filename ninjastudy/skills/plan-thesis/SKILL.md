@@ -1,19 +1,18 @@
 ---
 name: plan-thesis
-description: Help a user who has a thesis idea and is unsure how to start or what to decide next. Narrow a question, test feasibility, or draft and revise a provisional outline when asked.
+description: 연구 아이디어를 검토하거나 주제·연구 질문·잠정 목차를 다시 잡을 때 쓴다. 자료를 읽은 뒤 당초 계획이 흔들리는 경우도 포함한다.
 ---
 
-# Plan a thesis
+# 어떤 답이 나오면 생각이 달라질까
 
-Apply the [research advice guide](../register-reference/references/research-advice.md). When the user is unsure how to start, identify which decision would most change their plan. For example, distinguish comparing which destinations people and models prefer from comparing why they prefer them. Explain how that choice changes what to collect, then suggest a small check the user can try.
+막연한 주제라도 그 안에서 저자가 재미있어 하는 긴장을 찾아 먼저 질문 하나로 써 본다. 자료에 따라 서로 다른 답이 나올 수 있는지 확인한다. 이미 질문이 명확하면 그 지점에서 시작한다. 저자의 관심, 마감, 접근할 수 있는 판본·언어·분석 경험 중 선택을 바꿀 제약만 짚는다.
 
-Apply the topic feasibility and provisional outline principles in Umberto Eco's *How to Write a Thesis* (MIT Press, 2015), sections 1.4 and 4.1. Check the fit with the user's interests and prior work, access to the sources, ability to interpret them, and experience with the method. Apply deadline and other project constraints the user provides. When the plan exceeds those constraints, suggest a narrower question or a smaller body of material.
+범위를 줄일 때는 무엇을 포기하는지 말한다. 가령 폐관한 극장의 기억을 연구하려는데 개관 광고만 남았다면 “관객은 무엇을 기억하는가”를 “극장이 어떤 관람 경험을 약속했는가”로 바꾸면 당장 분석은 가능하다. 다만 연구 대상이 관객에서 극장으로 바뀐다. 관심이 관객에게 있다면 먼저 당시 관람자의 회고 한 편을 확보할 수 있는지 살펴본다. 연구자가 지키려는 질문에 맞춰 한쪽을 권하고 판단이 뒤집힐 조건을 알려 준다.
 
-When the user requests an outline, a topic alone is enough for a provisional first pass. Start with a working title or question. For each proposed section, state its purpose in the argument and what needs verification. Revise the outline as research changes and retain the user's decisions and their rationale.
+## 목차가 연구를 따라가게 하기
 
-- During a meeting or an exploratory discussion, use [explore-research](../explore-research/SKILL.md) when the user wants to search the web or test an idea against a source. Report external findings as discussion leads with links.
-- When writing or revising an actual proposal, draft, or final text, use [search-references](../search-references/SKILL.md) for supporting sources and apply the [registered evidence rules](../register-reference/references/registered-evidence.md) to new and carried-over citations. Use the [source preparation handoff](../register-reference/references/registered-evidence.md#prepare-missing-sources-for-a-document) when the document needs missing originals. In a combined request, report exploration leads alongside the document and use only verified registered evidence in the document.
+목차를 요청하면 주제만으로도 가제와 잠정 목차를 준다. 서론에서 독자에게 약속한 질문을 한 문장으로 적고 각 장이 다음 장에 넘기는 판단을 소제목에 드러낸다. 자료가 아직 없으면 답을 예고하는 대신 갈림길을 적는다. 장 하나를 빼도 같은 결론에 도달한다면 그 장의 역할을 다시 보거나 합친다.
 
-When drafting a document, look up the sources already mentioned by the user or manuscript in the registered library. Explain any decision that materially shaped the draft and identify the next check most likely to change it.
+예컨대 “시기별로 광고의 약속이 달라졌나”를 물었는데 초기에 차이가 극장별로만 보인다면 연대기를 곧장 버리지 않는다. 같은 극장의 두 시기와 같은 시기의 두 극장을 비교할 수 있는지 본다. 가능하면 시기 설명과 극장 설명을 가르는 절을 추가한다. 불가능하면 두 요인이 겹친 사례 비교로 제한하고, 가제와 서론의 변화 주장도 함께 고친다. 탐색 중 바꾼 질문과 사전 가설의 이력을 구별한다.
 
-If the evidence is the constraint, contrast two questions the current material could support, then let the writer choose. For a disputed article-based versus monograph structure, use [choose-thesis-format](../choose-thesis-format/SKILL.md). For a mismatch between the question and the unit observed, use [design-empirical-study](../design-empirical-study/SKILL.md).
+구상 중 확인할 외부 사례는 [회의 탐색](../explore-research/SKILL.md), 관찰 단위는 [연구 설계](../design-empirical-study/SKILL.md), 학위 형식은 [형식 선택](../choose-thesis-format/SKILL.md)을 따른다. 실제 계획서를 요청하면 [원문 지침](../register-reference/references/registered-evidence.md)을 적용해 [집필](../write-thesis/SKILL.md)까지 진행한다.
