@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.7
+
+- Limit research search, reading, and citations to evidence verified in registered Notion originals.
+- Retain source links, edition, and passage locators across research revisions. Flag citations when the stored source changes or cannot be verified.
+
 ## 1.0.6
 
 - Add separately callable skills for reference search, source reading, and thesis planning.

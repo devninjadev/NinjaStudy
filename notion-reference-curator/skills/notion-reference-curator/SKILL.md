@@ -9,10 +9,10 @@ Preserve the research-library workflow adapted from the local 연구실 에이�
 
 ## Select the workflow
 
-- To find papers, books, or evidence across sources, use [search-references](../search-references/SKILL.md).
-- To examine a specified source or passage, use [read-reference](../read-reference/SKILL.md).
+- To find registered papers, books, or evidence in the Notion library, use [search-references](../search-references/SKILL.md).
+- To examine a registered work or passage, use [read-reference](../read-reference/SKILL.md).
 - To refine a thesis question or outline, use [plan-thesis](../plan-thesis/SKILL.md).
-- For explicit Notion registration, scrap capture, or Korean translation, use the corresponding workflow below. For combined requests, carry forward the verified source and its actual coverage.
+- For explicit Notion registration, scrap capture, or Korean translation, use the corresponding workflow below. When a request combines registration and evidence use, verify the saved records before citing them. Apply the [registered evidence rules](references/registered-evidence.md) to research outputs.
 
 ## Requested Korean translations
 
@@ -91,7 +91,7 @@ Use the [library search rules](references/library-search.md) for discovery and d
    For international literature, distinguish the language of the original body from the author's country, case-study country, and abstract language. After checking the live schema, populate `문서 작성 언어` with the original body's language. Do not infer publication dates from received/revised dates, search-engine timestamps, or PDF generation dates. Compare substantive differences between publisher HTML and PDF, retain the selected edition's content, and record discrepancies instead of silently merging rows or correcting the author's reported results.
 3. Apply the full-text gate before preparing any publication manifest or asset. If only metadata, an abstract, excerpt or summary is available, report `전문 미확보로 등록 실패` and stop that work without library writes. For complete sources, write a reviewed manifest with evidence of the inspected edition and completeness; never present abstracts, reviews or previews as a complete source.
 4. Search both databases under the [library search rules](references/library-search.md) and retrieve plausible existing entries before creating. Reuse a confidently matched work and preserve its existing content. For ambiguous matches, continue independent items and ask a focused question. Supply `existing_main_id` for a reviewed reuse. The upload helper does not make semantic duplicate decisions.
-5. Produce Korean notes following the workflow reference, grounded in the supplied pages plus identified contextual sources. Do not claim to have read pages not inspected. Generate the GPT thumbnail and retain its actual local file path. Load the imagegen skill for execution guidance.
+5. Produce Korean notes about the work being registered from the inspected source. For contextual research claims, cite only evidence verified under the [registered evidence rules](references/registered-evidence.md). Verify bibliographic metadata as directed by the workflow reference. Generate the GPT thumbnail and retain its actual local file path. Load the imagegen skill for execution guidance.
    Always include the four-row qualitative star-rating table used by existing library entries and an integer `importance_stars` (1-5) for the DB select. These are classification judgments, not precise bibliometric scores. Do not refuse the classification merely because exact citation metrics are unavailable. Native Notion evaluation tables must be verified after publication; plain Markdown pipe text is not a substitute.
 6. Run the helper `prepare` (local only), review `plan.json`, extraction coverage and source snippets, then run `publish` only when the user requested Notion upload. Creating this skill alone is not authorization to publish references.
 7. Verify the linked pages, each uploaded block's text/order, and PDF attachment. Record returned page URLs in the durable run directory. Report failed full-text acquisition separately with the reason and confirmation that no reference entry/page was created or linked; distinguish any later publication/verification failures.

@@ -9,11 +9,13 @@
 | 스킬 | 사용 예 |
 | --- | --- |
 | [`search-references`](notion-reference-curator/skills/search-references/SKILL.md) | “자료실에서 관광지 평가 기준을 다룬 문헌과 원문 근거를 찾아줘.” |
-| [`read-reference`](notion-reference-curator/skills/read-reference/SKILL.md) | “첨부 논문에서 저자가 효과를 어떻게 측정했는지 표와 쪽수를 들어 설명해줘.” |
+| [`read-reference`](notion-reference-curator/skills/read-reference/SKILL.md) | “자료실에 등록한 논문에서 저자가 효과를 어떻게 측정했는지 표와 쪽수를 들어 설명해줘.” |
 | [`plan-thesis`](notion-reference-curator/skills/plan-thesis/SKILL.md) | “이 연구 질문을 검토하고 각 절에서 확인할 근거와 함께 잠정 목차를 짜줘.” |
 | [`notion-reference-curator`](notion-reference-curator/skills/notion-reference-curator/SKILL.md) | “이 논문을 원문과 한국어 연구 메모를 갖춰 자료실에 등록해줘.” |
 
 학술 자료는 `논문 자료실` ↔ `레퍼런스 원문`, 비학술 자료는 `스크랩 자료실` ↔ `스크랩 원문`으로 보존합니다. 각 자료마다 본 항목과 실제 확보한 원문 항목을 연결합니다. 원문이 없으면 빈 원문 페이지를 만들지 않습니다.
+
+연구 답변과 논문 계획에 인용하는 근거는 자료실에 등록된 원문에서 확인합니다. 새 자료는 등록을 마치고 연결된 원문을 다시 읽은 뒤 사용합니다. 인용에는 자료실 항목과 원문 링크, 판본, 해당 구절의 위치를 붙입니다. 문장을 수정할 때 같은 원문이 새 문장을 뒷받침하는지 확인합니다.
 
 문헌 추가는 멀티 에이전트를 지원하는 환경에서 **문헌 1건당 전담 에이전트 1개**를 기본으로 합니다. 각 담당자가 원문 확인부터 메모·썸네일·저장·읽기 검증까지 맡고, 메인 에이전트는 공통 준비·중복 배정 방지·결과 취합을 수행합니다. 실행 한도를 넘는 문헌은 대기시키고 자리가 나는 즉시 투입합니다. 멀티 에이전트 도구가 없는 환경에서는 해당 제약을 알리고 지원되는 경로로 진행합니다. 자세한 규칙은 [문헌별 병렬 등록 지침](notion-reference-curator/skills/notion-reference-curator/references/parallel-imports.md)에 있습니다.
 
