@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = 'notion-reference-curator'
+NAME = 'ninjastudy'
 
 
 def git(*args):
@@ -39,7 +39,7 @@ def validate(files):
     skill_names = {path.removeprefix(skills_root).split('/', 1)[0]
                    for path in files if path.startswith(skills_root)}
     if NAME not in skill_names:
-        raise ValueError('Missing Curator entry skill')
+        raise ValueError('Missing NinjaStudy router')
     for name in sorted(skill_names):
         entry_path = f'{skills_root}{name}/SKILL.md'
         if entry_path not in files:
@@ -71,7 +71,7 @@ def validate(files):
     for entry in imports['files']:
         if entry['path'] in imports['adapted_files']:
             continue
-        actual = hashlib.sha256(files[f"{skills_root}{NAME}/{entry['path']}"]).hexdigest()
+        actual = hashlib.sha256(files[f"{skills_root}register-reference/{entry['path']}"]).hexdigest()
         if actual != entry['sha256']:
             raise ValueError(f'Original helper/reference changed: {entry["path"]}')
     return manifest

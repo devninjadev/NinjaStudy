@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.0 · NinjaStudy
+
+연구 상담 라우터와 분야별 지도 스킬을 추가하고 문헌 등록과 검색을 독립 스킬로 분리했습니다. 기존 자료실과 원문 검증 규칙을 이어갑니다.
+
 ## 1.0.11
 
 - Add `write-thesis` for choosing a first section and drafting thesis prose from existing research material.

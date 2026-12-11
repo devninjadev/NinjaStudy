@@ -1,22 +1,11 @@
 ---
-name: notion-reference-curator
-description: Help the user decide what to look for, understand a source, plan a thesis, or start drafting it. Archive original sources and requested Korean translations in Notion.
+name: register-reference
+description: Register requested academic originals or web scraps in the Notion library, verify saved records, and handle explicitly requested Korean translations.
 ---
 
-# Notion Reference Curator
+# Register a reference
 
 Preserve the research-library workflow adapted from the local 연구실 에이전트 project. Read [references/workflow.md](references/workflow.md) for schema, writing and image requirements and [references/limits.md](references/limits.md) before publishing.
-
-## Select the workflow
-
-When the user is unsure how to proceed, choose the workflow for the decision they face. Use [research advice](references/research-advice.md) to ground the first response in their situation and offer a useful next action.
-
-- For meetings, brainstorming, or preliminary web exploration, use [explore-research](../explore-research/SKILL.md).
-- To find registered papers, books, or evidence in the Notion library, use [search-references](../search-references/SKILL.md).
-- To examine a registered work or passage, use [read-reference](../read-reference/SKILL.md).
-- To refine a thesis question or outline, use [plan-thesis](../plan-thesis/SKILL.md).
-- When the user has notes or research material and is unsure what to write first, or asks for thesis prose, use [write-thesis](../write-thesis/SKILL.md).
-- For explicit Notion registration, scrap capture, or Korean translation, use the corresponding workflow below. When a request combines registration and document writing, verify the saved records before citing them. Apply the [registered evidence rules](references/registered-evidence.md) when writing or revising a research proposal, draft, or final text.
 
 ## Requested Korean translations
 

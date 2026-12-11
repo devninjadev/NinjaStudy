@@ -5,7 +5,7 @@ description: Help a thesis writer start a draft, choose which section to write f
 
 # Write a thesis
 
-Apply the [research advice guide](../notion-reference-curator/references/research-advice.md). Use Umberto Eco's *How to Write a Thesis* (MIT Press, 2015), §5.2, for the choice of where to start. Let the available material and the job of each section determine writing order. The provisional outline records how the sections will fit together.
+Apply the [research advice guide](../register-reference/references/research-advice.md). Use Umberto Eco's *How to Write a Thesis* (MIT Press, 2015), §5.2, for the choice of where to start. Let the available material and the job of each section determine writing order. The provisional outline records how the sections will fit together.
 
 ## Help the user start
 
@@ -17,6 +17,8 @@ If the user has yet to choose the research question or the document's structure,
 
 Write the requested passage or document using the user's question, outline, and materials. Use only quantities, conditions, and outcomes confirmed for this study. Keep proposed procedures separate from completed work, and distinguish observations from interpretations. Revise within the requested scope and preserve the user's meaning and voice.
 
-Use the [registered evidence rules](../notion-reference-curator/references/registered-evidence.md) for document claims and [search-references](../search-references/SKILL.md) to locate eligible references. If a needed source is missing, follow the [source preparation handoff](../notion-reference-curator/references/registered-evidence.md#prepare-missing-sources-for-a-document) and draft the parts that can proceed from the user's confirmed choices or verified evidence. Treat missing methods details and unreported findings as gaps to confirm.
+Use the [registered evidence rules](../register-reference/references/registered-evidence.md) for document claims and [search-references](../search-references/SKILL.md) to locate eligible references. If a needed source is missing, follow the [source preparation handoff](../register-reference/references/registered-evidence.md#prepare-missing-sources-for-a-document) and draft the parts that can proceed from the user's confirmed choices or verified evidence. Treat missing methods details and unreported findings as gaps to confirm.
 
 Deliver the requested prose. When a gap affects the draft, identify the particular claim or sentence that depends on it and what would resolve it.
+
+If the paragraph depends on an unexplained figure, work from that figure using [structure-results](../structure-results/SKILL.md). If the evidence is clear but the claim overreaches, use [calibrate-claims](../calibrate-claims/SKILL.md). For examiner instructions attached to the draft, use [revise-from-feedback](../revise-from-feedback/SKILL.md).
