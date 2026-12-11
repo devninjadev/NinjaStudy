@@ -1,14 +1,17 @@
 # Notion Reference Curator
 
-논문·책과 웹 스크랩을 원문과 함께 Notion에 보존하는 개인용 플러그인입니다. 기존 `notion-reference-curator` 스킬의 스크립트와 참고 문서를 포함하며 ChatGPT Chat의 연결된 Notion 앱 실행 경로를 추가했습니다.
+문헌 검색, 원문 읽기, 학위논문 계획과 Notion 자료 보존을 한 패키지에서 수행하는 개인용 연구 플러그인입니다.
 
 ## 사용
 
-ChatGPT에서 플러그인을 설치하고 Notion 계정을 연결한 뒤 새 대화에서 사용합니다.
+플러그인을 설치하고 새 대화를 시작합니다. 하고 싶은 작업을 말하거나 스킬을 직접 선택합니다. 자료실 검색과 저장에는 연결된 Notion 계정이 필요합니다.
 
-- “이 논문을 원문과 한국어 연구 메모를 갖춰 자료실에 등록해줘.”
-- “자료실과 연결된 원문에서 이 주제의 근거를 찾아줘.”
-- “이 기사나 유튜브 자막을 원문과 함께 스크랩 자료실에 저장해줘.”
+| 스킬 | 사용 예 |
+| --- | --- |
+| [`search-references`](notion-reference-curator/skills/search-references/SKILL.md) | “자료실에서 관광지 평가 기준을 다룬 문헌과 원문 근거를 찾아줘.” |
+| [`read-reference`](notion-reference-curator/skills/read-reference/SKILL.md) | “첨부 논문에서 저자가 효과를 어떻게 측정했는지 표와 쪽수를 들어 설명해줘.” |
+| [`plan-thesis`](notion-reference-curator/skills/plan-thesis/SKILL.md) | “이 연구 질문을 검토하고 각 절에서 확인할 근거와 함께 잠정 목차를 짜줘.” |
+| [`notion-reference-curator`](notion-reference-curator/skills/notion-reference-curator/SKILL.md) | “이 논문을 원문과 한국어 연구 메모를 갖춰 자료실에 등록해줘.” |
 
 학술 자료는 `논문 자료실` ↔ `레퍼런스 원문`, 비학술 자료는 `스크랩 자료실` ↔ `스크랩 원문`으로 보존합니다. 각 자료마다 본 항목과 실제 확보한 원문 항목을 연결합니다. 원문이 없으면 빈 원문 페이지를 만들지 않습니다.
 
@@ -30,7 +33,7 @@ PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 GPT
 ## 패키지와 보존
 
 - 플러그인 루트: `notion-reference-curator/plugin.json`
-- 스킬: `notion-reference-curator/skills/notion-reference-curator/SKILL.md`
+- 스킬: `notion-reference-curator/skills/*/SKILL.md`
 - 원본 파일 해시: `source-import.json`
 - 패키징: `python3 tools/package.py --output /absolute/output-directory`
 

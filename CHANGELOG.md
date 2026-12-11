@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.6
+
+- Add separately callable skills for reference search, source reading, and thesis planning.
+- Share the Notion library search rules with the existing Curator workflow.
+- Validate each bundled skill entry and its cross-references when building the private ZIP.
+
 ## 1.0.1 — 2026-10-20
 
 - Default authorized Notion additions to one dedicated worker agent per distinct work, including single-work requests when delegation is available.

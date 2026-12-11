@@ -35,10 +35,21 @@ def validate(files):
     apps = json.loads(files[apps_path])
     if apps != {'apps': {'notion': {'id': 'asdk_app_69c18c28f1188191bf5b8445c4ab0a2e', 'required': True}}}:
         raise ValueError('Notion binding changed without review')
-    skill_prefix = prefix + 'skills/' + NAME + '/'
-    skill = files[skill_prefix + 'SKILL.md'].decode('utf-8')
-    if not skill.startswith('---\nname: ' + NAME + '\n') or 'description:' not in skill.split('---', 2)[1]:
-        raise ValueError('Skill frontmatter does not match directory')
+    skills_root = prefix + 'skills/'
+    skill_names = {path.removeprefix(skills_root).split('/', 1)[0]
+                   for path in files if path.startswith(skills_root)}
+    if NAME not in skill_names:
+        raise ValueError('Missing Curator entry skill')
+    for name in sorted(skill_names):
+        entry_path = f'{skills_root}{name}/SKILL.md'
+        if entry_path not in files:
+            raise ValueError(f'Missing skill entry: {entry_path}')
+        skill = files[entry_path].decode('utf-8')
+        frontmatter = re.match(r'\A---\n(.*?)\n---\n', skill, re.DOTALL)
+        if (not frontmatter
+                or not re.search(r'^name: ' + re.escape(name) + r'$', frontmatter[1], re.MULTILINE)
+                or not re.search(r'^description: [^\n]+$', frontmatter[1], re.MULTILINE)):
+            raise ValueError(f'Invalid frontmatter: {entry_path}')
     for path, data in files.items():
         p = PurePosixPath(path)
         if '..' in p.parts or any(part in {'.DS_Store', '__pycache__', '.env', 'node_modules', 'runs', 'receipts'} for part in p.parts) or p.suffix == '.pyc':
@@ -60,7 +71,7 @@ def validate(files):
     for entry in imports['files']:
         if entry['path'] in imports['adapted_files']:
             continue
-        actual = hashlib.sha256(files[skill_prefix + entry['path']]).hexdigest()
+        actual = hashlib.sha256(files[f"{skills_root}{NAME}/{entry['path']}"]).hexdigest()
         if actual != entry['sha256']:
             raise ValueError(f'Original helper/reference changed: {entry["path"]}')
     return manifest

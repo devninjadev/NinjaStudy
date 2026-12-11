@@ -1,11 +1,18 @@
 ---
 name: notion-reference-curator
-description: Translate academic works into Korean on request and save linked translations in 한국어 레퍼런스 번역. Search and curate the user's Notion research sources. Archive papers and books in 논문 자료실 with linked 레퍼런스 원문; archive newspaper articles, social media posts, webpages, blogs and YouTube transcripts in 스크랩 자료실 with paired 스크랩 원문. Search source bodies as well as metadata, preserve provenance and coverage, and use Korean research notes and GPT anime thumbnails for academic works.
+description: Archive academic works and web scraps with their originals in the user's Notion library, and publish requested Korean translations. Use for Notion registration, scrap capture, translation, or explicit entry through Notion Reference Curator.
 ---
 
 # Notion Reference Curator
 
 Preserve the research-library workflow adapted from the local 연구실 에이전트 project. Read [references/workflow.md](references/workflow.md) for schema, writing and image requirements and [references/limits.md](references/limits.md) before publishing.
+
+## Select the workflow
+
+- To find papers, books, or evidence across sources, use [search-references](../search-references/SKILL.md).
+- To examine a specified source or passage, use [read-reference](../read-reference/SKILL.md).
+- To refine a thesis question or outline, use [plan-thesis](../plan-thesis/SKILL.md).
+- For explicit Notion registration, scrap capture, or Korean translation, use the corresponding workflow below. For combined requests, carry forward the verified source and its actual coverage.
 
 ## Requested Korean translations
 
@@ -67,14 +74,9 @@ Academic author credits are page relations. Inspect the live `저자` relation, 
 - A separate approximately 16:9 anime-style thumbnail for every work, generated with the built-in GPT image generation tool. Do not share one collection cover across works, scrape substitute artwork, or use a non-GPT generator. Record actual dimensions. The user approved the generated 1672x941 originals without cropping or regeneration on 2026-09-17; record this approval with `thumbnail_size_user_approved` when using these images.
 - Do not run vector embeddings, local vector indexing or the source project's indexing commands. Do not modify that project's AGENTS.md merely because it was used as a reference.
 
-## Search both library and original text
+## Search and duplicate review
 
-- Whenever searching the research library, search **both `논문 자료실` and `레퍼런스 원문`**. This applies to literature discovery, research questions, concept/evidence retrieval, and duplicate checks. Do not stop after finding matches in only one database.
-- Inspect library titles, bibliographic properties, summaries and research-note bodies, and also the actual source-page body text. Title/property queries alone do not search the full original text. If the available search tool cannot search page bodies, retrieve the relevant source blocks with complete pagination; for library-wide searches, cover all source pages or a verified complete full-text export/index. Do not claim a complete search when only selected bodies were checked.
-- Resolve the live data sources and follow `🏴‍☠️ 레퍼런스 원문` / `📗 메인 페이지` relations to combine results by work. Use identifiers to retrieve candidates and LLM reasoning to judge relevance. Deduplicate the main entry and its original-text page into one literature result.
-- Ground findings in the matched original passage when available, distinguish it from the library's summary or interpretation, and provide the relevant Notion page link and PDF page marker when present. Preserve edition, excerpt and OCR limitations. If either database or required body text is unavailable, state the unsearched scope rather than treating it as no matches.
-- For search-only requests, apply the authentication and retrieval steps without running the archive/publish workflow.
-- General research-source searches also cover `스크랩 자료실` metadata and actual page bodies with pagination; merge its results with the paired academic results while labeling each source type and evidentiary limits. Explicit academic-only searches can omit scraps, stating that scope. Scrap duplicate review checks its target DB and both academic databases for plausible cross-library matches; report existing matches rather than migrating them automatically.
+Use the [library search rules](references/library-search.md) for discovery and duplicate review. For search-only requests, open [search-references](../search-references/SKILL.md).
 
 ## Standalone notes and visual tone (user preference, 2026-09-20)
 
@@ -88,7 +90,7 @@ Academic author credits are page relations. Inspect the live `저자` relation, 
 2. Inspect each actual source. Determine type, original language, edition, completeness, OCR needs, and duplicate candidates using LLM reasoning over title, author, DOI, pages and content. Exact identifiers and queries retrieve candidates; do not implement keyword-based semantic classification.
    For international literature, distinguish the language of the original body from the author's country, case-study country, and abstract language. After checking the live schema, populate `문서 작성 언어` with the original body's language. Do not infer publication dates from received/revised dates, search-engine timestamps, or PDF generation dates. Compare substantive differences between publisher HTML and PDF, retain the selected edition's content, and record discrepancies instead of silently merging rows or correcting the author's reported results.
 3. Apply the full-text gate before preparing any publication manifest or asset. If only metadata, an abstract, excerpt or summary is available, report `전문 미확보로 등록 실패` and stop that work without library writes. For complete sources, write a reviewed manifest with evidence of the inspected edition and completeness; never present abstracts, reviews or previews as a complete source.
-4. Search both databases under the search rules above and retrieve plausible existing entries before creating. Reuse a confidently matched work and preserve its existing content. For ambiguous matches, continue independent items and ask a focused question. Supply `existing_main_id` for a reviewed reuse. The upload helper does not make semantic duplicate decisions.
+4. Search both databases under the [library search rules](references/library-search.md) and retrieve plausible existing entries before creating. Reuse a confidently matched work and preserve its existing content. For ambiguous matches, continue independent items and ask a focused question. Supply `existing_main_id` for a reviewed reuse. The upload helper does not make semantic duplicate decisions.
 5. Produce Korean notes following the workflow reference, grounded in the supplied pages plus identified contextual sources. Do not claim to have read pages not inspected. Generate the GPT thumbnail and retain its actual local file path. Load the imagegen skill for execution guidance.
    Always include the four-row qualitative star-rating table used by existing library entries and an integer `importance_stars` (1-5) for the DB select. These are classification judgments, not precise bibliometric scores. Do not refuse the classification merely because exact citation metrics are unavailable. Native Notion evaluation tables must be verified after publication; plain Markdown pipe text is not a substitute.
 6. Run the helper `prepare` (local only), review `plan.json`, extraction coverage and source snippets, then run `publish` only when the user requested Notion upload. Creating this skill alone is not authorization to publish references.
