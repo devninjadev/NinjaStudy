@@ -19,6 +19,8 @@
 
 명세의 관계 한 쌍마다 출발 데이터 소스에 `update_data_source`를 한 번 호출한다. `data_source_id`는 출발 소스 ID이고 `statements`의 RELATION에는 **상대 데이터 소스 ID**를 쓴다. 예를 들어 `ADD COLUMN "🥷 레퍼런스 원문" RELATION('<원문 데이터 소스 ID>', DUAL '📗 메인 페이지')`다. `fetch`의 `<data-source-state>`에서 양쪽 속성명과 `dataSourceUrl`, 노출된 `propertyUrl`이 서로 맞는지 확인한다. 두 번째 속성을 별도로 추가할 필요 없이 MCP가 역관계를 만든다. 이전 테마 이름으로 연결된 짝이 이미 있으면 그 짝을 대조해 재사용한다. 다른 DB에 연결되거나 가능한 관계가 두 개이면 자동으로 고치지 않는다.
 
+이전 설치의 학술 원문 관계를 재사용할 때는 논문 데이터 소스에서 확인한 실제 이름을 후속 롤업의 대상 속성과 보기 목록에도 사용한다. 새 설치 명세의 이름으로 기존 관계를 하나 더 추가하지 않는다.
+
 관계가 모두 확인된 뒤 `statements`에 `ADD COLUMN "AI 요약" ROLLUP('📗 메인 페이지', 'AI 요약', 'show_original')`처럼 롤업을 추가한다. `fetch`가 함수 이름을 생략하면, 요청에 지정한 함수와 응답에서 검증한 `relationPropertyUrl`·`targetPropertyUrl`을 구분해 보고한다. 속성 URL은 이름 유사성이나 이전 설치 ID로 대신하지 않는다.
 
 ## 보기와 아이콘
