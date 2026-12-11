@@ -18,6 +18,8 @@ PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 GPT
 
 ## 실행 환경
 
+자료실 설치는 연결된 [Notion MCP](ninjastudy/skills/install-library/references/mcp.md)에서 셸 없이 실행할 수 있습니다. 인증된 `ntn`을 쓰는 설치 경로도 제공됩니다.
+
 | 환경 | 실행 경로 | 필요한 도구 |
 | --- | --- | --- |
 | ChatGPT Chat | 연결된 Notion 앱 | 접근 가능한 Notion DB, 현재 대화의 파일/PDF 도구, 썸네일용 GPT 이미지 생성 |

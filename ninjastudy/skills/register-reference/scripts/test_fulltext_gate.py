@@ -8,6 +8,7 @@ from unittest.mock import patch
 from uuid import UUID
 
 import archive
+import library
 
 
 class FullTextGateTests(unittest.TestCase):
@@ -151,7 +152,7 @@ class LegacyOriginalRetirementTests(unittest.TestCase):
         self.state = {"work:raw:1": self.active_id, "work:raw:2": self.legacy_id}
 
     def test_retry_keeps_paginated_links_after_legacy_page_is_already_trashed(self):
-        relation = "🏴‍☠️ 레퍼런스 원문"
+        relation = library.LEGACY_ORIGINAL_RELATION
         linked = [self.active_id, self.legacy_id] + [str(UUID(int=n)) for n in range(7, 32)]
         in_trash = False
         trash_writes = 0
@@ -212,7 +213,7 @@ class LegacyOriginalRetirementTests(unittest.TestCase):
     def test_checks_relation_write_capacity_before_trashing_any_page(self):
         legacy = {"id": self.legacy_id, "parent": {"data_source_id": self.raw_source},
                   "properties": {"📗 메인 페이지": {"relation": [{"id": self.main_id}]}}}
-        relation_name = "🏴‍☠️ 레퍼런스 원문"
+        relation_name = library.ORIGINAL_RELATION
         links = [self.legacy_id] + [str(UUID(int=n)) for n in range(10, 111)]
         main = {"id": self.main_id, "parent": {"data_source_id": self.main_source},
                 "properties": {relation_name: {"id": "originals", "has_more": True}}}

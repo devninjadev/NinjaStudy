@@ -296,8 +296,8 @@
       "title": "레퍼런스 원문",
       "parent": "root",
       "source_title": "레퍼런스 원문",
-      "icon": "🏴‍☠️",
-      "source_icon": "🏴‍☠️",
+      "icon": "🥷",
+      "source_icon": "🥷",
       "description": "",
       "source_description": "",
       "is_inline": false,
@@ -356,12 +356,12 @@
           "type": "title",
           "title": {}
         },
-        "🏴‍☠️ 레퍼런스 원문": {
+        "🥷 레퍼런스 원문": {
           "type": "rollup",
           "rollup": {
             "function": "show_original",
             "relation_property_name": "📗 메인 페이지",
-            "rollup_property_name": "🏴‍☠️ 레퍼런스 원문"
+            "rollup_property_name": "🥷 레퍼런스 원문"
           }
         },
         "📔 논문 읽기 노트": {
@@ -405,12 +405,12 @@
             "rollup_property_name": "🇰🇷 한국어 레퍼런스 번역"
           }
         },
-        "🏴‍☠️ 레퍼런스 원문": {
+        "🥷 레퍼런스 원문": {
           "type": "rollup",
           "rollup": {
             "function": "show_original",
             "relation_property_name": "📗 메인 페이지",
-            "rollup_property_name": "🏴‍☠️ 레퍼런스 원문"
+            "rollup_property_name": "🥷 레퍼런스 원문"
           }
         }
       }
@@ -531,7 +531,7 @@
     },
     {
       "source": "papers",
-      "property": "🏴‍☠️ 레퍼런스 원문",
+      "property": "🥷 레퍼런스 원문",
       "target": "originals",
       "reciprocal": "📗 메인 페이지"
     },
@@ -606,7 +606,7 @@
             "wrap": true
           },
           {
-            "property_name": "🏴‍☠️ 레퍼런스 원문",
+            "property_name": "🥷 레퍼런스 원문",
             "visible": false,
             "wrap": true
           },

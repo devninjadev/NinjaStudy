@@ -228,24 +228,25 @@ def retire_surplus_originals(state, key, main_id, main_source, raw_source, activ
     if not surplus:
         return
     pages = [raw_page_for_work(page_id, raw_source, main_id, allow_trashed=True) for page_id in surplus]
-    relation_name = "🏴‍☠️ 레퍼런스 원문"
     surplus_ids = {library.uid(p["id"]) for p in pages}
 
     def read_relation_cleanup():
-        current = linked_relation_ids(page_in_source(main_id, main_source), relation_name)
+        main = page_in_source(main_id, main_source)
+        relation_name = library.original_relation_name(main["properties"])
+        current = linked_relation_ids(main, relation_name)
         retained = [item for item in current if library.uid(item) not in surplus_ids]
         if retained != current and len(retained) > 100:
             raise ValueError("Too many linked originals to remove legacy parts in one relation write")
-        return current, retained
+        return relation_name, current, retained
 
-    current, retained = read_relation_cleanup()
+    relation_name, current, retained = read_relation_cleanup()
     changed = False
     for page in pages:
         if not trashed(page):
             api("v1/pages/" + page["id"], "PATCH", {"in_trash": True})
             changed = True
     if changed:
-        current, retained = read_relation_cleanup()
+        relation_name, current, retained = read_relation_cleanup()
     if retained != current:
         api("v1/pages/" + main_id, "PATCH", {"properties": {
             relation_name: {"relation": [{"id": item} for item in retained]}}})
@@ -528,7 +529,8 @@ def publish(m, plan, run):
             print(f"Verified {key} part {n}/{len(p['parts'])}", flush=True)
         retire_surplus_originals(state, key, mid, main_source, raw_source, raw_ids, journal_path)
         main = api("v1/pages/" + mid)
-        relations = linked_relation_ids(main, "🏴‍☠️ 레퍼런스 원문")
+        relation_name = library.original_relation_name(main["properties"])
+        relations = linked_relation_ids(main, relation_name)
         if not set(raw_ids).issubset(relations):
             raise RuntimeError("Reciprocal relation verification failed")
         if fid:
