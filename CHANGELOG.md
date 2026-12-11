@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.10
+
+- Help users choose what to search for, understand a difficult source, or decide where to start a thesis.
+- Keep direct search, reading, and drafting available on request.
+
 ## 1.0.9
 
 - Guide users from meeting leads to full-text registration when they ask for a proposal or draft.

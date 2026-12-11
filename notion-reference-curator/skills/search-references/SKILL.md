@@ -1,13 +1,17 @@
 ---
 name: search-references
-description: Search only the user's configured Notion reference databases for registered works and original-text evidence. Use for read-only library discovery and coverage checks.
+description: Help the user decide what to look for or read next. Find registered works and original-text evidence in the configured Notion reference databases when asked.
 ---
 
 # Search references
 
+Apply the [research advice guide](../notion-reference-curator/references/research-advice.md). If the user is overwhelmed or unsure where to start, identify what the next source needs to help decide, such as a definition, a choice of method, or how to test a claim. Suggest a focused first search or reading choice and explain why it fits. When the user asks you to find or prioritize actual references, check the library and give a short, reasoned reading order when useful.
+
+## Search the library
+
 Follow the [library search rules](../notion-reference-curator/references/library-search.md) for the configured Notion library. Restrict search and evidence retrieval to the registered databases. For new sources, use the existing Curator registration workflow when the user asks to save them.
 
-For each search, report the databases and source bodies you inspected, the main query terms, and any limits such as pagination, inaccessible pages, or incomplete results. Call a search comprehensive only when you inspected the full scope the user requested.
+For a targeted search, briefly state the scope checked and material gaps. For a coverage review or a reproducible search, include queried databases, terms, bodies inspected, and any limits. Call a search comprehensive only when you inspected the full requested scope.
 
 Apply the [registered evidence rules](../notion-reference-curator/references/registered-evidence.md) before citing a result. Report registered records whose linked original or relevant passage could not be confirmed as candidates without evidentiary support. If the search finds no registered evidence, report that result and the scope checked. Keep external URLs and search-engine results out of the search workflow.
 

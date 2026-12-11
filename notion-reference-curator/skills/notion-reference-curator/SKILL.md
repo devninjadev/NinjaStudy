@@ -1,6 +1,6 @@
 ---
 name: notion-reference-curator
-description: Archive academic works and web scraps with their originals in the user's Notion library, and publish requested Korean translations. Use for Notion registration, scrap capture, translation, or explicit entry through Notion Reference Curator.
+description: Help the user decide what to look for, how to read a source, or where to start a thesis. Archive original sources and requested Korean translations in Notion.
 ---
 
 # Notion Reference Curator
@@ -8,6 +8,8 @@ description: Archive academic works and web scraps with their originals in the u
 Preserve the research-library workflow adapted from the local 연구실 에이전트 project. Read [references/workflow.md](references/workflow.md) for schema, writing and image requirements and [references/limits.md](references/limits.md) before publishing.
 
 ## Select the workflow
+
+When the user is unsure how to proceed, choose the workflow for the decision they face. Use [research advice](references/research-advice.md) to ground the first response in their situation and offer a useful next action.
 
 - For meetings, brainstorming, or preliminary web exploration, use [explore-research](../explore-research/SKILL.md).
 - To find registered papers, books, or evidence in the Notion library, use [search-references](../search-references/SKILL.md).

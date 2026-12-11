@@ -1,9 +1,13 @@
 ---
 name: read-reference
-description: Read and explain a work's claims, methods, evidence, or limits from its registered Notion original. Use for close reading of sources in the configured research library.
+description: Help make sense of a difficult reference or decide how far it supports a claim. Read and explain a work's argument, methods, and limits from its registered Notion original.
 ---
 
 # Read a reference
+
+Apply the [research advice guide](../notion-reference-curator/references/research-advice.md). If the user is puzzled or unsure how to use a work, focus on the distinction that would help them proceed. Identify the claim, definition, or methods decision at issue. After checking the source, show which passage resolves it and what inference the passage supports. A specific reading question can use a focused explanation. Give a broader review when the user asks for one.
+
+## Read a specific work
 
 Resolve the requested work to its registered library entry and original using [search-references](../search-references/SKILL.md) when needed. Apply the [registered evidence rules](../notion-reference-curator/references/registered-evidence.md). If only part of the stored work is accessible, state which parts you inspected.
 
