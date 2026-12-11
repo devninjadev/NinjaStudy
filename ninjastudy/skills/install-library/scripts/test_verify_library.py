@@ -1,7 +1,10 @@
 import copy
+import json
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
-from verify_library import Comparison, compare_columns, direct_placement
+from verify_library import Comparison, compare_columns, direct_placement, verify
 
 
 class TestViewReconciliation(unittest.TestCase):
@@ -74,6 +77,66 @@ class TestDirectPlacement(unittest.TestCase):
         trash = {"type": "child_database", "id": "target", "in_trash": True}
         self.assertEqual(self.place({"page_id": "folder"}, [folder]), "not_visible_at_root")
         self.assertEqual(self.place({"page_id": "root"}, [trash]), "not_visible_at_root")
+
+
+class TestFreshRootLayout(unittest.TestCase):
+    root = "10000000-0000-4000-8000-000000000000"
+    dbs = ["20000000-0000-4000-8000-000000000000", "30000000-0000-4000-8000-000000000000"]
+    sources = ["40000000-0000-4000-8000-000000000000", "50000000-0000-4000-8000-000000000000"]
+
+    def compare_root(self, children, *, fresh=True):
+        root_title = [{"plain_text": "Library"}]
+        blueprint = {
+            "title": "", "source_title": "", "description": "", "source_description": "",
+            "icon": None, "source_icon": None, "is_inline": False,
+            "show_data_source_title": True, "properties": {},
+        }
+        roles = {"a": {"db": self.dbs[0], "source": self.sources[0]},
+                 "b": {"db": self.dbs[1], "source": self.sources[1]}}
+        schema = {"root_title": "Library", "root_icon": None,
+                  "databases": dict.fromkeys(roles, blueprint), "relations": [], "views": []}
+        responses = {
+            "pages/" + self.root: {"properties": {"title": {"title": root_title}}, "icon": None, "in_trash": False},
+            "blocks/" + self.root + "/children": {"results": children, "has_more": False},
+            "views": {"results": [], "has_more": False},
+        }
+        metadata = {"title": [], "description": [], "icon": None, "in_trash": False}
+        for database, source in zip(self.dbs, self.sources):
+            responses["databases/" + database] = {
+                **metadata, "parent": {"page_id": self.root}, "is_inline": False,
+                "show_data_source_title": True, "data_sources": [{"id": source}],
+            }
+            responses["data_sources/" + source] = {
+                **metadata, "parent": {"database_id": database}, "properties": {},
+            }
+            responses["data_sources/" + source + "/query"] = {"results": []}
+        bindings = Mock()
+        bindings.read_text.return_value = json.dumps({"roles": roles, "root_page": self.root})
+        args = SimpleNamespace(bindings=bindings, root_page=None, root_title=None, root_icon=None,
+                               empty=fresh, allow_extras=not fresh)
+        schema_file = Mock()
+        schema_file.read_text.return_value = json.dumps(schema)
+        with patch("verify_library.SCHEMA", schema_file), patch(
+            "verify_library.api", side_effect=lambda path, *_args, **_kw: responses[path],
+        ):
+            return verify(args)
+
+    def test_fresh_root_detects_reordered_databases(self):
+        children = [{"type": "child_database", "id": db} for db in reversed(self.dbs)]
+        self.assertFalse(self.compare_root(children)["ok"])
+
+    def test_fresh_root_detects_extra_structural_children(self):
+        children = [{"type": "child_database", "id": db} for db in self.dbs]
+        for kind in ("child_database", "child_page", "link_to_page"):
+            with self.subTest(kind=kind):
+                extra = {"type": kind, "id": "unexpected", "link_to_page": {}}
+                self.assertFalse(self.compare_root([*children, extra])["ok"])
+                self.assertTrue(self.compare_root([*children, extra], fresh=False)["ok"])
+
+    def test_fresh_root_accepts_expected_db_order_with_trashed_blocks(self):
+        children = [{"type": "child_database", "id": db} for db in self.dbs]
+        children.insert(1, {"type": "child_page", "id": "trash", "in_trash": True})
+        self.assertTrue(self.compare_root(children)["ok"])
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ def git(*args):
     return subprocess.check_output(['git', '-C', str(ROOT), *args])
 
 
-def validate(files):
+def validate(files, imports):
     prefix = NAME + '/'
     manifest = json.loads(files[prefix + 'plugin.json'])
     if manifest['name'] != REGISTRY_NAME or not re.fullmatch(r'\d+\.\d+\.\d+', manifest['version']):
@@ -69,7 +69,6 @@ def validate(files):
                         parts.append(part)
                 if '/'.join(parts) not in files:
                     raise ValueError(f'Missing relative link in {path}: {link}')
-    imports = json.loads((ROOT / 'source-import.json').read_text())
     for entry in imports['files']:
         if entry['path'] in imports['adapted_files']:
             continue
@@ -86,7 +85,7 @@ def main():
     if git('status', '--porcelain').strip():
         raise ValueError('Commit reviewed source before packaging')
     commit = git('rev-parse', 'HEAD').decode().strip()
-    paths = git('ls-tree', '-r', '-z', 'HEAD', '--', NAME).split(b'\0')
+    paths = git('ls-tree', '-r', '-z', commit, '--', NAME).split(b'\0')
     files = {}
     for record in paths:
         if not record:
@@ -96,7 +95,8 @@ def main():
         if mode not in {b'100644', b'100755'} or kind != b'blob':
             raise ValueError('Only ordinary files may be packaged')
         files[path.decode()] = git('cat-file', 'blob', oid.decode())
-    manifest = validate(files)
+    imports = json.loads(git('show', f'{commit}:source-import.json'))
+    manifest = validate(files, imports)
     args.output.mkdir(parents=True, exist_ok=True)
     archive = args.output / f'{NAME}-{manifest["version"]}.zip'
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as out:

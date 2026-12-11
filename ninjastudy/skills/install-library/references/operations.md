@@ -8,7 +8,7 @@
 2. `GET v1/pages/<root_id>`와 바로 아래 블록에서 `child_database` 및 `link_to_page`의 대상 DB ID를 읽고, `GET v1/databases/<db_id>`의 `data_sources`를 읽는다. 각 소스의 `GET v1/data_sources/<source_id>`로 제목·속성과 부모 DB를 확인한다. `ntn api v1/views "database_id==$db_id"`로 소유한 보기 ID를 모두 받은 뒤 `GET v1/views/<view_id>`의 `data_source_id`를 읽는다. 기존 설치에서 저자 목록 또는 스크랩 원문이 외부 소스이면 시작 페이지의 직접 링크가 가리키는 DB, 관계 대상 소스의 부모 DB, 역관계의 출발 소스가 서로 일치하는지 확인한다. 일치한 기존 DB와 링크를 보존한다.
 3. 각 설치의 시작 페이지 ID와 별도로 역할별 `database_id`, `data_source_id`, 읽어 온 속성 ID와 보기 ID를 기록한다. 이후 실행에서 기록된 ID를 쓰기 전에 부모·속성·관계가 여전히 맞는지 확인한다. 같은 루트의 설치 작업은 한 번에 한 실행자만 수행한다. 응답을 잃었을 때는 이미 만들어진 대상부터 찾는다. 생성 성공 여부가 불분명한 채로 같은 쓰기를 반복하지 않는다.
 4. 새 페이지는 `POST v1/pages`에서 지정 위치를 `parent`에, 이름을 `properties.title.title`에 넣어 만든다. 상위 페이지가 주어진 경우 `{"type":"page_id","page_id":"<parent_id>"}`를 사용한다. 최상위 설치를 요청했고 현재 연결이 허용하면 `{"type":"workspace","workspace":true}`를 쓴다. 상위 페이지가 필요한 연결이면 설치 가능한 상위 위치만 사용자에게 묻는다.
-5. 새 설치에서는 일곱 DB 모두에 같은 `parent.page_id = <root_id>`를 지정한다. 생성 직후 시작 페이지의 하위 블록에서 각 DB가 `child_database`로 나타나고 실제 부모가 시작 페이지인지 검증한다. 기존 자료실의 직접 링크로 재사용한 외부 DB는 실제 위치와 관계를 그대로 보고한다.
+5. 새 설치에서는 명세에 적힌 순서로 일곱 DB를 만들고 모두에 같은 `parent.page_id = <root_id>`를 지정한다. 생성 직후 시작 페이지의 하위 블록에서 일곱 DB가 그 순서대로 `child_database`로 나타나고 실제 부모가 시작 페이지인지 검증한다. 기존 자료실의 직접 링크로 재사용한 외부 DB는 실제 위치와 관계를 그대로 보고한다.
 
 ## 기본 속성 만들기
 
@@ -69,6 +69,6 @@ python3 register-reference/scripts/library.py --root-page "$library_root_id" > "
 python3 install-library/scripts/verify_library.py --bindings "$bindings_file"
 ```
 
-시작 페이지의 이름이나 아이콘을 바꾼 설치에는 `--root-title`과 `--root-icon`을 준다. 새 자료실의 빈 상태를 검사할 때만 `--empty`를 준다. 원래 사용 중이던 자료실에는 추가 사용자 설정을 허용하는 `--allow-extras`를 사용할 수 있다. 종료 상태와 차이 목록을 확인한다.
+시작 페이지의 이름이나 아이콘을 바꾼 설치에는 `--root-title`과 `--root-icon`을 준다. 새 설치를 검증할 때는 `--empty`로 일곱 DB의 빈 상태, 시작 페이지에 놓인 DB의 순서, 추가 페이지·DB·링크가 없는지를 검사한다. 원래 사용 중이던 자료실에는 추가 사용자 설정을 허용하는 `--allow-extras`를 사용할 수 있다. 종료 상태와 차이 목록을 확인한다.
 
 도구가 원래의 설정을 읽거나 쓸 수 없다면 그 필드와 리소스를 명시한다. 접근 권한을 확인할 수 없는 경우와, 권한은 있지만 설정을 지원하지 않는 경우를 구분한다. 설치한 페이지 하나의 링크를 반환하고, 기존 문헌이나 원본 워크스페이스 링크를 배포용 설치 메모에 넣지 않는다.

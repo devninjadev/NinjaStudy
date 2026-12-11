@@ -144,6 +144,14 @@ def verify(args):
     check.check("root.icon", args.root_icon if args.root_icon is not None else schema["root_icon"], emoji(page["icon"]))
     check.check("root.in_trash", False, page["in_trash"])
     root_blocks = list(pages("blocks/" + root + "/children"))
+    if args.empty:
+        expected_children = [("child_database", role_ids[role][0]) for role in schema["databases"]]
+        actual_children = [
+            (b["type"], b["id"]) for b in root_blocks
+            if b["type"] in {"child_database", "child_page", "link_to_page"}
+            and not (b.get("in_trash") or b.get("archived"))
+        ]
+        check.check("root.child_order", expected_children, actual_children)
     placement = {}
     implicit_columns = {}
     fields_by_role = {}

@@ -33,7 +33,7 @@ Retrieve both the main note and its related raw body with full pagination when r
 
 Use a separate durable run directory outside the skill and source repository. `prepare` is offline and generates an inspectable `plan.json`. `check` queries the live schema and exact-URL duplicate candidates without remote writes. `publish` is only for an actual user request to save these sources; updating the skill is not such a request.
 
-Manifest root: `mode: "scrap"`, `reviewed: true`, `root_page` from discovery, optional `scrap_source` and `scrap_raw_source` to pin the reviewed pair (checked against that root), nonempty `items` array. Each item:
+Manifest root: `mode: "scrap"`, `reviewed: true`, `root_page` from discovery, `scrap_source` and `scrap_raw_source` from the reviewed pair (required for publication and checked against that root; legacy saved plan IDs can be reused on the legacy path), nonempty `items` array. Each item:
 
 | Field | Meaning |
 | --- | --- |

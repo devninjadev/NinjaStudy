@@ -168,7 +168,11 @@ def resolve_author(directory, name):
 
 
 def linked_author_ids(page):
-    prop = page["properties"]["저자"]
+    return linked_relation_ids(page, "저자")
+
+
+def linked_relation_ids(page, name):
+    prop = page["properties"][name]
     if not prop.get("has_more"):
         return [item["id"] for item in prop["relation"]]
     path = f"v1/pages/{page['id']}/properties/{prop['id']}?page_size=100"
@@ -178,6 +182,70 @@ def linked_author_ids(page):
         result = api(path + "&start_cursor=" + result["next_cursor"])
         ids.extend(item["relation"]["id"] for item in result["results"])
     return ids
+
+
+def raw_receipt_pages(state, key):
+    prefix = key + ":raw:"
+    return {
+        int(part): page_id
+        for name, page_id in state.items()
+        if name.startswith(prefix)
+        and (part := name[len(prefix):]).isascii()
+        and part.isdecimal()
+        and not part.startswith("0")
+    }
+
+
+def trashed(page):
+    return page.get("in_trash") or page.get("archived")
+
+
+def page_in_source(page_id, source_id):
+    page = api("v1/pages/" + library.uid(page_id))
+    parent = page["parent"].get("data_source_id")
+    if not parent or library.uid(parent) != library.uid(source_id):
+        raise ValueError(f"Existing page {page_id} does not belong to this library")
+    return page
+
+
+def raw_page_for_work(page_id, raw_source, main_id, *, allow_trashed=False):
+    page = page_in_source(page_id, raw_source)
+    if trashed(page) and not allow_trashed:
+        raise ValueError(f"Existing original {page_id} is in trash")
+    owners = {library.uid(owner) for owner in linked_relation_ids(page, "📗 메인 페이지")}
+    if not main_id or (owners != {library.uid(main_id)} and (owners or not trashed(page))):
+        raise ValueError(f"Existing original {page_id} does not belong to this work")
+    return page
+
+
+def retire_surplus_originals(state, key, main_id, main_source, raw_source, active_ids, journal_path):
+    retired_key = key + ":retired_source_pages"
+    retired = state.get(retired_key, [])
+    surplus = [
+        page_id for part, page_id in raw_receipt_pages(state, key).items()
+        if part > 1 and page_id not in active_ids and page_id not in retired
+    ]
+    if not surplus:
+        return
+    pages = [raw_page_for_work(page_id, raw_source, main_id, allow_trashed=True) for page_id in surplus]
+    relation_name = "🏴‍☠️ 레퍼런스 원문"
+    surplus_ids = {library.uid(p["id"]) for p in pages}
+    for page in pages:
+        if not trashed(page):
+            api("v1/pages/" + page["id"], "PATCH", {"in_trash": True})
+    main = page_in_source(main_id, main_source)
+    current = linked_relation_ids(main, relation_name)
+    retained = [item for item in current if library.uid(item) not in surplus_ids]
+    if retained != current:
+        if len(retained) > 100:
+            raise ValueError("Too many linked originals to remove legacy parts in one relation write")
+        api("v1/pages/" + main_id, "PATCH", {"properties": {
+            relation_name: {"relation": [{"id": item} for item in retained]}}})
+        updated = linked_relation_ids(page_in_source(main_id, main_source), relation_name)
+        if surplus_ids.intersection(map(library.uid, updated)) or not set(retained).issubset(updated):
+            raise RuntimeError("Original relation cleanup did not preserve existing links")
+    state[retired_key] = retired + surplus
+    save(journal_path, state)
 
 
 def children(page):
@@ -324,10 +392,15 @@ def publish(m, plan, run):
             raise ValueError("PDF changed after preparation")
     journal_path = run / "receipt.json"
     state = json.loads(journal_path.read_text()) if journal_path.exists() else {}
+    required_destinations = ("main_source", "raw_source", "author_source") if m.get("root_page") else ("main_source", "raw_source")
+    for field in required_destinations:
+        if not m.get(field):
+            raise ValueError(f"Reviewed publication manifest is missing {field}")
     roles = library.resolve(api, m.get("root_page"), ("papers", "originals", "authors"))["roles"]
     main_source = roles["papers"]["data_source_id"]
     raw_source = roles["originals"]["data_source_id"]
-    for key, expected in (("main_source", main_source), ("raw_source", raw_source)):
+    for key, expected in (("main_source", main_source), ("raw_source", raw_source),
+                          ("author_source", roles["authors"]["data_source_id"])):
         if m.get(key) and library.uid(m[key]) != library.uid(expected):
             raise ValueError(f"{key} does not match the selected NinjaStudy library")
     destination = {"main_source": main_source, "raw_source": raw_source}
@@ -336,15 +409,17 @@ def publish(m, plan, run):
     state["destination"] = destination
     for item in m["items"]:
         key = item["key"]
-        existing = [(item.get("existing_main_id") or state.get(key + ":main"), main_source)]
+        main_id = item.get("existing_main_id") or state.get(key + ":main")
+        if main_id == "pending":
+            raise RuntimeError(f"Uncertain main create for {key}: reconcile remote before retry")
+        if main_id and trashed(page_in_source(main_id, main_source)):
+            raise ValueError(f"Existing work {main_id} is in trash")
         retired = state.get(key + ":retired_source_pages", [])
-        existing += [(v, raw_source) for k, v in state.items() if k.startswith(key + ":raw:") and v not in retired]
-        for page_id, expected in existing:
-            if page_id and page_id != "pending":
-                page = api("v1/pages/" + page_id)
-                if (page.get("in_trash") or page.get("archived")
-                        or library.uid(page["parent"]["data_source_id"]) != library.uid(expected)):
-                    raise ValueError(f"Existing page {page_id} does not belong to this library")
+        for part, page_id in raw_receipt_pages(state, key).items():
+            if page_id == "pending":
+                raise RuntimeError(f"Uncertain original create for {key}: reconcile remote before retry")
+            if part == 1 or page_id not in retired:
+                raw_page_for_work(page_id, raw_source, main_id, allow_trashed=part > 1)
     main_schema = api("v1/data_sources/" + main_source)
     directory = author_directory(main_schema)
     if library.uid(directory[0]) != library.uid(roles["authors"]["data_source_id"]):
@@ -443,23 +518,10 @@ def publish(m, plan, run):
             api("v1/pages/" + rid, "PATCH", {"properties": {"이름": {"title": rich(title)}}})
             raw_ids.append(rid)
             print(f"Verified {key} part {n}/{len(p['parts'])}", flush=True)
-        # Retire only surplus pages made by this run's superseded layout, and
-        # only after the first page contains the entire verified source.
-        retired = state.get(key + ":retired_source_pages", [])
-        surplus = [v for k, v in state.items() if k.startswith(key+":raw:") and v not in raw_ids
-                   and v not in retired and isinstance(v, str) and v != "pending"]
-        for old_id in surplus:
-            api("v1/pages/" + old_id, "PATCH", {"in_trash": True})
-        if surplus:
-            current_main = api("v1/pages/" + mid)
-            retained = [r for r in current_main["properties"]["🏴‍☠️ 레퍼런스 원문"]["relation"] if r["id"] not in surplus]
-            api("v1/pages/" + mid, "PATCH", {"properties": {"🏴‍☠️ 레퍼런스 원문": {"relation": retained}}})
-            state[key+":retired_source_pages"] = retired + surplus
-            save(journal_path, state)
-        # Dual relations synchronize automatically; check without overwriting others.
+        retire_surplus_originals(state, key, mid, main_source, raw_source, raw_ids, journal_path)
         main = api("v1/pages/" + mid)
-        relations = main["properties"]["🏴‍☠️ 레퍼런스 원문"]["relation"]
-        if len(raw_ids) <= 25 and not set(raw_ids).issubset({r["id"] for r in relations}):
+        relations = linked_relation_ids(main, "🏴‍☠️ 레퍼런스 원문")
+        if not set(raw_ids).issubset(relations):
             raise RuntimeError("Reciprocal relation verification failed")
         if fid:
             current = main["properties"]["원문 파일"]["files"]

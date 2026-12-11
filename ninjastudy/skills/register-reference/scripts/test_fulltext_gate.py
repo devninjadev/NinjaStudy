@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from uuid import UUID
 
 import archive
 
@@ -122,6 +123,10 @@ class FullTextGateTests(unittest.TestCase):
                 archive.publish(self.manifest, self.plan(), self.run)
             api.assert_called_once()
 
+    def test_selected_root_requires_an_author_destination_before_notion_access(self):
+        self.manifest["root_page"] = str(UUID(int=1))
+        self.reject_before_api(self.plan())
+
     def test_complete_source_can_prepare_and_reuse_its_plan(self):
         extracted = {
             "pages": [{"page": 1, "text": "Complete source text"}],
@@ -134,6 +139,75 @@ class FullTextGateTests(unittest.TestCase):
             extract.assert_called_once()
         self.assertEqual(first["items"], second["items"])
         self.assertTrue(first["items"][0]["parts"][0])
+
+
+class LegacyOriginalRetirementTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.receipt = Path(temp.name) / "receipt.json"
+        (self.main_id, self.active_id, self.legacy_id, self.main_source,
+         self.raw_source, self.other_work) = (str(UUID(int=n)) for n in range(1, 7))
+        self.state = {"work:raw:1": self.active_id, "work:raw:2": self.legacy_id}
+
+    def test_retry_keeps_paginated_links_after_legacy_page_is_already_trashed(self):
+        relation = "🏴‍☠️ 레퍼런스 원문"
+        linked = [self.active_id, self.legacy_id] + [str(UUID(int=n)) for n in range(7, 32)]
+        in_trash = False
+        trash_writes = 0
+        cleanup_attempts = 0
+
+        def notion(path, method="GET", body=None):
+            nonlocal in_trash, trash_writes, cleanup_attempts
+            if path == f"v1/pages/{self.legacy_id}":
+                if method == "PATCH":
+                    self.assertEqual(body, {"in_trash": True})
+                    self.assertFalse(in_trash)
+                    in_trash = True
+                    trash_writes += 1
+                return {"id": self.legacy_id, "in_trash": in_trash,
+                        "parent": {"data_source_id": self.raw_source}, "properties": {
+                            "📗 메인 페이지": {"relation": [] if in_trash else [{"id": self.main_id}]}}}
+            if path == f"v1/pages/{self.main_id}":
+                if method == "PATCH":
+                    cleanup_attempts += 1
+                    if cleanup_attempts == 1:
+                        raise RuntimeError("Transient main-page update error")
+                    linked[:] = [entry["id"] for entry in body["properties"][relation]["relation"]]
+                return {"id": self.main_id, "parent": {"data_source_id": self.main_source},
+                        "properties": {relation: {
+                            "id": "originals", "relation": [{"id": i} for i in linked[:25]], "has_more": True}}}
+            base = f"v1/pages/{self.main_id}/properties/originals?page_size=100"
+            if path == base:
+                return {"results": [{"relation": {"id": i}} for i in linked[:25]],
+                        "has_more": True, "next_cursor": "remaining"}
+            if path == base + "&start_cursor=remaining":
+                return {"results": [{"relation": {"id": i}} for i in linked[25:]], "has_more": False}
+            self.fail(f"Unexpected API call: {method} {path}")
+
+        expected = [page_id for page_id in linked if page_id != self.legacy_id]
+        args = (self.state, "work", self.main_id, self.main_source, self.raw_source,
+                [self.active_id], self.receipt)
+        with patch.object(archive, "api", side_effect=notion) as api:
+            with self.assertRaisesRegex(RuntimeError, "Transient"):
+                archive.retire_surplus_originals(*args)
+            self.assertNotIn("work:retired_source_pages", self.state)
+            archive.retire_surplus_originals(*args)
+            count = api.call_count
+            archive.retire_surplus_originals(*args)
+            self.assertEqual(api.call_count, count)
+        self.assertEqual(trash_writes, 1)
+        self.assertEqual(linked, expected)
+        self.assertEqual(json.loads(self.receipt.read_text())["work:retired_source_pages"], [self.legacy_id])
+
+    def test_refuses_to_trash_an_original_linked_to_another_work(self):
+        legacy = {"id": self.legacy_id, "parent": {"data_source_id": self.raw_source},
+                  "properties": {"📗 메인 페이지": {"relation": [{"id": self.other_work}]}}}
+        with patch.object(archive, "api", return_value=legacy) as api:
+            with self.assertRaisesRegex(ValueError, "does not belong to this work"):
+                archive.retire_surplus_originals(self.state, "work", self.main_id, self.main_source,
+                                                 self.raw_source, [self.active_id], self.receipt)
+            api.assert_called_once_with(f"v1/pages/{self.legacy_id}")
 
 
 if __name__ == "__main__":

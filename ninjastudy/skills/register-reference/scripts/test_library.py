@@ -41,10 +41,11 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(library.resolve_root(api, url), item(8))
         api.assert_called_once_with("v1/pages/" + item(8))
 
-    def resolve_scrap_pair(self, target_parent, linked=False, inverse_target=None):
+    def resolve_scrap_pair(self, target_parent, linked=False, inverse_target=None, raw_title="스크랩 원문"):
         db, raw_db, source, raw = (item(n) for n in range(10, 14))
         def single_source(target, inverse_name, key):
             return {"id": key, "parent": {"database_id": db if key == source else raw_db},
+                    "title": [{"plain_text": "스크랩 자료실" if key == source else raw_title}],
                     "properties": {("스크랩 원문" if key == source else "스크랩 항목"):
                     {"relation": {"data_source_id": target, "database_id": raw_db if key == source else db,
                                   "dual_property": {"synced_property_name": inverse_name}}}}}
@@ -86,6 +87,10 @@ class LibraryTests(unittest.TestCase):
     def test_foreign_root_source_is_rejected_even_when_relation_exists(self):
         with self.assertRaisesRegex(ValueError, "outside the selected library"):
             self.resolve_scrap_pair({"type": "page_id", "page_id": item(200)})
+
+    def test_reciprocal_relation_does_not_turn_wrong_database_into_raw_role(self):
+        with self.assertRaisesRegex(ValueError, "must target the active"):
+            self.resolve_scrap_pair({"type": "page_id", "page_id": item(1)}, raw_title="논문 읽기 노트")
 
 
 if __name__ == "__main__":

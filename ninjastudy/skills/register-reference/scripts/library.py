@@ -7,13 +7,12 @@ from uuid import UUID
 
 
 MAIN = {"papers": "논문 자료실", "scraps": "스크랩 자료실"}
-# role -> source role and forward relation. The inverse name comes from Notion.
 RELATED = {
-    "originals": ("papers", "🏴‍☠️ 레퍼런스 원문"),
-    "translations": ("papers", "🇰🇷 한국어 레퍼런스 번역"),
-    "notes": ("papers", "📔 논문 읽기 노트"),
-    "authors": ("papers", "저자"),
-    "scrap_originals": ("scraps", "스크랩 원문"),
+    "originals": ("papers", "🏴‍☠️ 레퍼런스 원문", "레퍼런스 원문"),
+    "translations": ("papers", "🇰🇷 한국어 레퍼런스 번역", "한국어 레퍼런스 번역"),
+    "notes": ("papers", "📔 논문 읽기 노트", "논문 읽기 노트"),
+    "authors": ("papers", "저자", "저자 목록"),
+    "scrap_originals": ("scraps", "스크랩 원문", "스크랩 원문"),
 }
 
 
@@ -64,7 +63,7 @@ def resolve_root(api, root_page=None):
 def resolve(api, root_page=None, roles=None):
     root = resolve_root(api, root_page)
     wanted = set(roles or (*MAIN, *RELATED))
-    needed = wanted | {source for role, (source, _) in RELATED.items() if role in wanted}
+    needed = wanted | {source for role, (source, _, _) in RELATED.items() if role in wanted}
     children = [b for b in pages(api, f"v1/blocks/{root}/children")
                 if b["type"] == "child_database" and not (b.get("in_trash") or b.get("archived"))]
     local_dbs = {uid(b["id"]) for b in children}
@@ -86,7 +85,7 @@ def resolve(api, root_page=None, roles=None):
             raise ValueError(f"{name} source belongs to a different database")
         bindings[role] = {"database_id": database["id"], "data_source_id": source["id"]}
         schemas[role] = source
-    for role, (owner, name) in RELATED.items():
+    for role, (owner, name, expected_title) in RELATED.items():
         if role not in wanted:
             continue
         source = schemas[owner]
@@ -95,6 +94,9 @@ def resolve(api, root_page=None, roles=None):
         db_id = uid(target["parent"]["database_id"])
         if db_id != uid(relation["database_id"]):
             raise ValueError(f"Wrong database for {name}")
+        title = "".join(text["plain_text"] for text in target["title"])
+        if target.get("in_trash") or target.get("archived") or title != expected_title:
+            raise ValueError(f"{name} must target the active {expected_title} data source")
         if db_id not in local_dbs:
             parent = api("v1/databases/" + db_id)["parent"]
             if role not in ("authors", "scrap_originals") or parent["type"] != "workspace":
@@ -104,6 +106,8 @@ def resolve(api, root_page=None, roles=None):
         if uid(inverse["data_source_id"]) != uid(source["id"]) or inverse["dual_property"]["synced_property_name"] != name:
             raise ValueError(f"{name} has no reciprocal relation to {owner}")
         bindings[role] = {"database_id": db_id, "data_source_id": target["id"]}
+    if len({uid(binding["data_source_id"]) for binding in bindings.values()}) != len(bindings):
+        raise ValueError("Two library roles resolve to the same data source")
     return {"root_page": root, "roles": bindings}
 
 

@@ -300,6 +300,8 @@ def check(m):
         found = candidates(i, source)
         if i.get("existing_page_id"):
             page_target(archive.api("v1/pages/" + i["existing_page_id"]), i, source)
+        if i.get("existing_raw_id"):
+            page_target(archive.api("v1/pages/" + i["existing_raw_id"]), i, raw_source)
         result.append({"key": i["key"], "exact_url_candidates": [p["id"] for p in found],
                        "reviewed_reuse": i.get("existing_page_id"),
                        "raw_exact_url_candidates": [p["id"] for p in candidates(i, raw_source)],
@@ -317,6 +319,9 @@ def publish(m, plan, run):
         actual_hash = archive.digest(Path(i["source_text"]).read_bytes()) if i.get("source_text") else None
         if actual_hash != p["source_sha256"]:
             raise ValueError("Source text changed after preparation; use a new run directory")
+    for field, legacy in (("scrap_source", "data_source"), ("scrap_raw_source", "raw_data_source")):
+        if not m.get(field) and not (not m.get("root_page") and plan.get(legacy)):
+            raise ValueError(f"Reviewed publication manifest is missing {field}")
     roles = schema(m)
     source = roles["scraps"]["data_source_id"]
     raw_source = roles["scrap_originals"]["data_source_id"]

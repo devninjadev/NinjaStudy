@@ -58,6 +58,24 @@ class PairedScrapTests(unittest.TestCase):
             scrap.publish(self.manifest, plan, self.root / "run")
         api.assert_not_called()
 
+    def test_publish_requires_reviewed_destination_before_remote_access(self):
+        plan = scrap.prepare(self.manifest, self.root / "run")
+        with patch.object(archive, "api") as api:
+            with self.assertRaisesRegex(ValueError, "missing scrap_source"):
+                scrap.publish(self.manifest, plan, self.root / "run")
+            api.assert_not_called()
+
+    def test_check_rejects_reviewed_raw_reuse_from_another_library(self):
+        self.item["existing_raw_id"] = "11111111-1111-4111-8111-111111111111"
+        roles = {"scraps": {"data_source_id": "22222222-2222-4222-8222-222222222222"},
+                 "scrap_originals": {"data_source_id": RAW_SOURCE}}
+        page = {"parent": {"data_source_id": "33333333-3333-4333-8333-333333333333"}}
+        with patch.object(scrap, "schema", return_value=roles), patch.object(scrap, "candidates", return_value=[]):
+            with patch.object(archive, "api", return_value=page) as api:
+                with self.assertRaisesRegex(ValueError, "belongs to another data source"):
+                    scrap.check(self.manifest)
+                api.assert_called_once_with("v1/pages/" + self.item["existing_raw_id"])
+
     def test_relation_backfill_preserves_other_links_and_notes(self):
         main_id = "11111111-1111-4111-8111-111111111111"
         raw_id = "22222222-2222-4222-8222-222222222222"
