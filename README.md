@@ -27,6 +27,8 @@ PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 GPT
 
 설치와 패키지 갱신은 문헌 등록 권한이 아닙니다. 실제 자료 저장 요청을 받았을 때만 Notion에 기록하고 결과를 다시 읽어 검증합니다.
 
+기존 설치를 제자리에서 갱신하기 위해 레지스트리 식별자 `notion-reference-curator`를 사용합니다. 화면 표시명은 NinjaStudy이고 라우터 이름은 `ninjastudy`입니다.
+
 ## 패키지와 보존
 
 - 플러그인 루트: `ninjastudy/plugin.json`

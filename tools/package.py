@@ -9,6 +9,8 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'ninjastudy'
+# The personal plugin registry requires the original package key for in-place updates.
+REGISTRY_NAME = 'notion-reference-curator'
 
 
 def git(*args):
@@ -18,7 +20,7 @@ def git(*args):
 def validate(files):
     prefix = NAME + '/'
     manifest = json.loads(files[prefix + 'plugin.json'])
-    if manifest['name'] != NAME or not re.fullmatch(r'\d+\.\d+\.\d+', manifest['version']):
+    if manifest['name'] != REGISTRY_NAME or not re.fullmatch(r'\d+\.\d+\.\d+', manifest['version']):
         raise ValueError('Plugin identity and version must be valid')
     if set(manifest) & {'skills', 'mcpServers', 'apps', 'interface'}:
         raise ValueError('Client fields belong in extensions')
