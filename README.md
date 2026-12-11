@@ -2,7 +2,7 @@
 
 논문을 쓰다가 막힌 지점이나 지금 내려야 할 결정을 말하면 NinjaStudy가 해당 스킬을 선택합니다. 요청한 문서나 문단은 확보된 자료로 직접 작성합니다.
 
-[전체 스킬과 사용 예](ninjastudy/skills/ninjastudy/SKILL.md) · [문헌 12편과 설계 근거](ninjastudy/skills/ninjastudy/references/research-basis.md)
+[자료실 설치 및 점검](ninjastudy/skills/install-library/SKILL.md) · [전체 스킬과 사용 예](ninjastudy/skills/ninjastudy/SKILL.md) · [문헌 12편과 설계 근거](ninjastudy/skills/ninjastudy/references/research-basis.md)
 
 학술 자료는 `논문 자료실` ↔ `레퍼런스 원문`, 비학술 자료는 `스크랩 자료실` ↔ `스크랩 원문`으로 보존합니다. 각 자료마다 본 항목과 실제 확보한 원문 항목을 연결합니다. 원문이 없으면 빈 원문 페이지를 만들지 않습니다.
 
@@ -36,4 +36,4 @@ PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 GPT
 - 원본 파일 해시: `source-import.json`
 - 패키징: `python3 tools/package.py --output /absolute/output-directory`
 
-패키징 도구는 Git HEAD에 저장된 플러그인 파일만 ZIP에 넣고 각 파일 해시, 커밋 및 ZIP 해시를 출력합니다. 인증정보, 실행 기록, 문헌 PDF, 노션 내용, 캐시 파일은 패키지에 포함하지 않습니다. 개인 Notion 대상 식별자가 포함된 구성으로 GitHub 저장소는 비공개입니다. 기존 로컬 스킬과 논문 저장소는 변경하지 않습니다.
+패키징 도구는 Git HEAD에 저장된 플러그인 파일만 ZIP에 넣고 각 파일 해시, 커밋 및 ZIP 해시를 출력합니다. 인증정보, 실행 기록, 문헌 PDF, 노션 내용, 캐시 파일은 패키지에 포함하지 않습니다. 설치할 워크스페이스에서 페이지와 데이터 소스 ID를 확인합니다. 기존 로컬 스킬과 논문 저장소는 변경하지 않습니다.

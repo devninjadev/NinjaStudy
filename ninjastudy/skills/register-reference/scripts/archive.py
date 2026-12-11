@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+import library
 from pdf_extract import VERSION as EXTRACTION_VERSION, identity as extraction_identity
 
 VERSION = "2025-09-03"
@@ -323,13 +324,31 @@ def publish(m, plan, run):
             raise ValueError("PDF changed after preparation")
     journal_path = run / "receipt.json"
     state = json.loads(journal_path.read_text()) if journal_path.exists() else {}
-    main_schema = api("v1/data_sources/" + m["main_source"])
-    raw_schema = api("v1/data_sources/" + m["raw_source"])
-    if main_schema["properties"]["🏴‍☠️ 레퍼런스 원문"]["relation"]["data_source_id"] != m["raw_source"]:
-        raise ValueError("Wrong source relation")
-    if raw_schema["properties"]["📗 메인 페이지"]["relation"]["data_source_id"] != m["main_source"]:
-        raise ValueError("Wrong reciprocal relation")
+    roles = library.resolve(api, m.get("root_page"), ("papers", "originals", "authors"))["roles"]
+    main_source = roles["papers"]["data_source_id"]
+    raw_source = roles["originals"]["data_source_id"]
+    for key, expected in (("main_source", main_source), ("raw_source", raw_source)):
+        if m.get(key) and library.uid(m[key]) != library.uid(expected):
+            raise ValueError(f"{key} does not match the selected NinjaStudy library")
+    destination = {"main_source": main_source, "raw_source": raw_source}
+    if state.get("destination", destination) != destination:
+        raise ValueError("Receipt belongs to a different NinjaStudy library")
+    state["destination"] = destination
+    for item in m["items"]:
+        key = item["key"]
+        existing = [(item.get("existing_main_id") or state.get(key + ":main"), main_source)]
+        retired = state.get(key + ":retired_source_pages", [])
+        existing += [(v, raw_source) for k, v in state.items() if k.startswith(key + ":raw:") and v not in retired]
+        for page_id, expected in existing:
+            if page_id and page_id != "pending":
+                page = api("v1/pages/" + page_id)
+                if (page.get("in_trash") or page.get("archived")
+                        or library.uid(page["parent"]["data_source_id"]) != library.uid(expected)):
+                    raise ValueError(f"Existing page {page_id} does not belong to this library")
+    main_schema = api("v1/data_sources/" + main_source)
     directory = author_directory(main_schema)
+    if library.uid(directory[0]) != library.uid(roles["authors"]["data_source_id"]):
+        raise ValueError("Author directory changed during preflight")
     cap = api("v1/users/me")["bot"]["workspace_limits"]["max_file_upload_size_in_bytes"]
 
     def once(key, fn):
@@ -402,7 +421,7 @@ def publish(m, plan, run):
             mid = i["existing_main_id"]
             # Reuse without overwriting existing notes or metadata.
         else:
-            body = {"parent": {"data_source_id": m["main_source"]}, "properties": props}
+            body = {"parent": {"data_source_id": main_source}, "properties": props}
             mid = once(key+":main", lambda: api("v1/pages", "POST", body)["id"])
         current_authors = linked_author_ids(api("v1/pages/" + mid))
         expected_authors = list(dict.fromkeys(authors + current_authors))
@@ -415,7 +434,7 @@ def publish(m, plan, run):
         raw_ids = []
         for n, content in enumerate(p["parts"], 1):
             title = f"{i['title']} | {i['coverage']} | {p['sha256'][:8]}"
-            body = {"parent":{"data_source_id":m["raw_source"]}, "properties":{"이름":{"title":rich(title)}, "📗 메인 페이지":{"relation":[{"id":mid}]}}}
+            body = {"parent":{"data_source_id":raw_source}, "properties":{"이름":{"title":rich(title)}, "📗 메인 페이지":{"relation":[{"id":mid}]}}}
             rid = once(f"{key}:raw:{n}", lambda: api("v1/pages", "POST", body)["id"])
             intro = [block(i["evidence"]), block(f"Source SHA-256: {p['sha256']}\nPDF text extraction/OCR, not a translation or summary. OCR may contain errors; consult the PDF for formulas, figures and original layout.")]
             if n == 1:
@@ -426,14 +445,16 @@ def publish(m, plan, run):
             print(f"Verified {key} part {n}/{len(p['parts'])}", flush=True)
         # Retire only surplus pages made by this run's superseded layout, and
         # only after the first page contains the entire verified source.
-        surplus = [v for k, v in state.items() if k.startswith(key+":raw:") and v not in raw_ids and isinstance(v, str) and v != "pending"]
+        retired = state.get(key + ":retired_source_pages", [])
+        surplus = [v for k, v in state.items() if k.startswith(key+":raw:") and v not in raw_ids
+                   and v not in retired and isinstance(v, str) and v != "pending"]
         for old_id in surplus:
             api("v1/pages/" + old_id, "PATCH", {"in_trash": True})
         if surplus:
             current_main = api("v1/pages/" + mid)
             retained = [r for r in current_main["properties"]["🏴‍☠️ 레퍼런스 원문"]["relation"] if r["id"] not in surplus]
             api("v1/pages/" + mid, "PATCH", {"properties": {"🏴‍☠️ 레퍼런스 원문": {"relation": retained}}})
-            state[key+":retired_source_pages"] = surplus
+            state[key+":retired_source_pages"] = retired + surplus
             save(journal_path, state)
         # Dual relations synchronize automatically; check without overwriting others.
         main = api("v1/pages/" + mid)

@@ -9,6 +9,7 @@ description: NinjaStudy의 논문 지도 라우터. 연구 구상, 자료실 검
 
 | 사용자의 상황 | 선택할 스킬 | 바로 도울 일 |
 | --- | --- | --- |
+| 새 워크스페이스에 연구 자료실을 설치하거나 기존 설치를 점검한다. | [install-library](../install-library/SKILL.md) | 빈 자료실과 관계·롤업·보기를 구성하거나 기존 연결을 재사용한다. |
 | 아이디어 회의에서 웹으로 비슷한 사례나 문헌을 찾아보고 싶다. | [explore-research](../explore-research/SKILL.md) | 출처 링크가 달린 탐색 메모 |
 | 범위가 넓거나 어느 질문부터 답할지 모르겠다. | [plan-thesis](../plan-thesis/SKILL.md) | 가용 자료로 답할 질문과 잠정 목차 |
 | 자료실에 이미 있는 논문·원문을 찾고 싶다. | [search-references](../search-references/SKILL.md) | 확인한 DB 범위와 일치 항목 |

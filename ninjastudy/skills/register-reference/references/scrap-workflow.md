@@ -1,13 +1,9 @@
 # Nonacademic web sources in 스크랩 자료실
 
-Live schema and user-confirmed destination, 2026-10-06:
+Use the `scraps` and `scrap_originals` bindings from the selected [NinjaStudy library](../../install-library/SKILL.md).
 
-- Database: `3f12f5b1-4f3b-80d1-93a5-df4393a1cdc6` ([스크랩 자료실](https://www.notion.so/3f12f5b14f3b80d193a5df4393a1cdc6)).
-- Data source: `3f12f5b1-4f3b-80aa-a211-000b63e16c8c`.
 - Main properties: `이름` (title), `출처 URL` (url), `선택` (select), `스크랩 원문` (relation). Live select options: `신문기사`, `소셜 미디어`, `웹페이지`, `블로그`, `유튜브`.
-- Separate raw database: `47fad363-e922-4069-a9b0-362996fa51c8` ([스크랩 원문](https://www.notion.so/47fad363e9224069a9b0362996fa51c8)); data source `be949e09-8551-4ec2-afd2-7e967bcf0f6a`. The user explicitly requested this pair on 2026-10-06.
 - Raw properties: `이름` (title), `출처 URL` (url), `확보 범위` (전문/발췌/자막 전문/미확보), `자료 유형` (same five source types), `원문 파일` (files), `수집 시각` (date), `보존 설명` (rich_text), `스크랩 항목` (reciprocal relation to the main scrap).
-- `68218d3e-89dc-4113-9e94-28135279af6b` and `0888a1e1-1236-41bf-b3eb-80aa642e19d1` identify the academic database and its data source, respectively. They are not scrap destinations.
 
 ## Source inspection and search
 
@@ -37,7 +33,7 @@ Retrieve both the main note and its related raw body with full pagination when r
 
 Use a separate durable run directory outside the skill and source repository. `prepare` is offline and generates an inspectable `plan.json`. `check` queries the live schema and exact-URL duplicate candidates without remote writes. `publish` is only for an actual user request to save these sources; updating the skill is not such a request.
 
-Manifest root: `mode: "scrap"`, `reviewed: true`, optional `scrap_source` and `scrap_raw_source` (must match the confirmed paired data sources), nonempty `items` array. Each item:
+Manifest root: `mode: "scrap"`, `reviewed: true`, `root_page` from discovery, optional `scrap_source` and `scrap_raw_source` to pin the reviewed pair (checked against that root), nonempty `items` array. Each item:
 
 | Field | Meaning |
 | --- | --- |

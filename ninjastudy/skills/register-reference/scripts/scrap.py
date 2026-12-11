@@ -8,11 +8,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import archive
+import library
 
-DATABASE = "3f12f5b1-4f3b-80d1-93a5-df4393a1cdc6"
-SOURCE = "3f12f5b1-4f3b-80aa-a211-000b63e16c8c"
-RAW_DATABASE = "47fad363-e922-4069-a9b0-362996fa51c8"
-RAW_SOURCE = "be949e09-8551-4ec2-afd2-7e967bcf0f6a"
 VERSION = "scrap-2"
 TYPES = {"신문기사", "소셜 미디어", "웹페이지", "블로그", "유튜브"}
 
@@ -52,10 +49,6 @@ def publication(value):
 def validate(m):
     if m.get("mode") != "scrap" or m.get("reviewed") is not True:
         raise ValueError("A reviewed mode=scrap manifest is required")
-    if not same_id(m.get("scrap_source", SOURCE), SOURCE):
-        raise ValueError("Wrong scrap data source; re-inspect the destination before changing routing")
-    if not same_id(m.get("scrap_raw_source", RAW_SOURCE), RAW_SOURCE):
-        raise ValueError("Wrong scrap raw data source; inspect the paired destination")
     if not isinstance(m.get("items"), list) or not m["items"]:
         raise ValueError("items must be a nonempty list")
     keys, urls = set(), set()
@@ -150,8 +143,7 @@ def prepare(m, run):
     validate(m)
     run.mkdir(parents=True, exist_ok=True)
     plan = {"version": VERSION, "mode": "scrap", "manifest_hash": archive.digest(archive.encoded(m)),
-            "database": DATABASE, "data_source": SOURCE,
-            "raw_database": RAW_DATABASE, "raw_data_source": RAW_SOURCE, "items": []}
+            "items": []}
     for i in m["items"]:
         text = Path(i["source_text"]).read_text(encoding="utf-8") if i.get("source_text") else None
         intended = body(i, text)
@@ -163,27 +155,33 @@ def prepare(m, run):
                               "append_requests": len(chunks)})
     path = run / "plan.json"
     if path.exists():
-        if json.loads(path.read_text()) != plan:
+        previous = json.loads(path.read_text())
+        for key in ("database", "data_source", "raw_database", "raw_data_source"):
+            if key in previous:
+                plan[key] = previous[key]
+        if previous != plan:
             raise ValueError("Manifest, source text or helper changed; use a new run directory")
     else:
         archive.save(path, plan)
     return plan
 
 
-def schema():
-    actual = archive.api("v1/data_sources/" + SOURCE)
-    if not same_id(actual["parent"]["database_id"], DATABASE):
-        raise ValueError("Scrap database identity mismatch")
+def schema(m):
+    roles = library.resolve(archive.api, m.get("root_page"), ("scraps", "scrap_originals"))["roles"]
+    source = roles["scraps"]["data_source_id"]
+    raw_source = roles["scrap_originals"]["data_source_id"]
+    for key, target in (("scrap_source", source), ("scrap_raw_source", raw_source)):
+        if m.get(key) and not same_id(m[key], target):
+            raise ValueError(f"{key} does not match the selected NinjaStudy library")
+    actual = archive.api("v1/data_sources/" + source)
     for name, kind in (("이름", "title"), ("선택", "select"), ("출처 URL", "url")):
         if actual["properties"].get(name, {}).get("type") != kind:
             raise ValueError(f"Scrap schema changed: expected {name} ({kind})")
     options = {v["name"] for v in actual["properties"]["선택"]["select"]["options"]}
     if not TYPES.issubset(options):
         raise ValueError("Scrap type options changed; inspect schema, do not invent options")
-    raw = archive.api("v1/data_sources/" + RAW_SOURCE)
-    if not same_id(raw["parent"]["database_id"], RAW_DATABASE):
-        raise ValueError("Scrap raw database identity mismatch")
-    for data, name, target in ((actual, "스크랩 원문", RAW_SOURCE), (raw, "스크랩 항목", SOURCE)):
+    raw = archive.api("v1/data_sources/" + raw_source)
+    for data, name, target in ((actual, "스크랩 원문", raw_source), (raw, "스크랩 항목", source)):
         prop = data["properties"].get(name, {})
         if prop.get("type") != "relation" or not same_id(prop.get("relation", {}).get("data_source_id", ""), target):
             raise ValueError("Scrap reciprocal relation mismatch: " + name)
@@ -191,9 +189,10 @@ def schema():
                        ("자료 유형", "select"), ("원문 파일", "files"), ("수집 시각", "date"), ("보존 설명", "rich_text")):
         if raw["properties"].get(name, {}).get("type") != kind:
             raise ValueError("Scrap raw schema mismatch: " + name)
+    return roles
 
 
-def candidates(i, source=SOURCE):
+def candidates(i, source):
     found, cursor = [], None
     while True:
         payload = {"filter": {"property": "출처 URL", "url": {"equals": i["url"]}}, "page_size": 100}
@@ -206,7 +205,7 @@ def candidates(i, source=SOURCE):
         cursor = data["next_cursor"]
 
 
-def page_target(page, i, source=SOURCE):
+def page_target(page, i, source):
     if page.get("in_trash") or page.get("archived"):
         raise ValueError("Existing scrap page is archived or in trash")
     if not same_id(page["parent"].get("data_source_id", ""), source):
@@ -233,7 +232,7 @@ def raw_properties(i, main_id, file_id):
             "원문 파일": {"files": [{"name": Path(i["source_text"]).name, "type": "file_upload", "file_upload": {"id": file_id}}]}}
 
 
-def publish_raw(i, p, record, state, receipt_path):
+def publish_raw(i, p, record, state, receipt_path, raw_source):
     if i["coverage"] == "missing":
         record.update(raw_written=False, raw_coverage="missing")
         return
@@ -241,7 +240,7 @@ def publish_raw(i, p, record, state, receipt_path):
         if i.get("existing_raw_id"):
             record["raw_id"] = i["existing_raw_id"]
         else:
-            if candidates(i, RAW_SOURCE):
+            if candidates(i, raw_source):
                 raise ValueError("Raw URL already stored; review identity and supply existing_raw_id")
             if record.get("raw_file") == "pending" or record.get("raw_create") == "pending":
                 raise RuntimeError("Uncertain raw create/upload; reconcile remote before retry")
@@ -262,13 +261,13 @@ def publish_raw(i, p, record, state, receipt_path):
                 archive.save(receipt_path, state)
             record["raw_create"] = "pending"
             archive.save(receipt_path, state)
-            page = archive.api("v1/pages", "POST", {"parent": {"data_source_id": RAW_SOURCE},
+            page = archive.api("v1/pages", "POST", {"parent": {"data_source_id": raw_source},
                               "properties": raw_properties(i, record["page_id"], record["raw_file"])})
             record.update(raw_id=page["id"], raw_create="created")
             archive.save(receipt_path, state)
     raw_id = record["raw_id"]
     raw = archive.api("v1/pages/" + raw_id)
-    page_target(raw, i, RAW_SOURCE)
+    page_target(raw, i, raw_source)
     # An explicitly reused raw page must already contain this exact reviewed snapshot.
     # append_verified preserves every prefix and stops rather than overwriting a different edition.
     archive.append_verified(raw_id, p["raw_blocks"])
@@ -293,15 +292,17 @@ def publish_raw(i, p, record, state, receipt_path):
 
 def check(m):
     validate(m)
-    schema()
+    roles = schema(m)
+    source = roles["scraps"]["data_source_id"]
+    raw_source = roles["scrap_originals"]["data_source_id"]
     result = []
     for i in m["items"]:
-        found = candidates(i)
+        found = candidates(i, source)
         if i.get("existing_page_id"):
-            page_target(archive.api("v1/pages/" + i["existing_page_id"]), i)
+            page_target(archive.api("v1/pages/" + i["existing_page_id"]), i, source)
         result.append({"key": i["key"], "exact_url_candidates": [p["id"] for p in found],
                        "reviewed_reuse": i.get("existing_page_id"),
-                       "raw_exact_url_candidates": [p["id"] for p in candidates(i, RAW_SOURCE)],
+                       "raw_exact_url_candidates": [p["id"] for p in candidates(i, raw_source)],
                        "reviewed_raw_reuse": i.get("existing_raw_id")})
     return result
 
@@ -316,57 +317,67 @@ def publish(m, plan, run):
         actual_hash = archive.digest(Path(i["source_text"]).read_bytes()) if i.get("source_text") else None
         if actual_hash != p["source_sha256"]:
             raise ValueError("Source text changed after preparation; use a new run directory")
-    schema()
+    roles = schema(m)
+    source = roles["scraps"]["data_source_id"]
+    raw_source = roles["scrap_originals"]["data_source_id"]
+    for key, expected in (("database", roles["scraps"]["database_id"]), ("data_source", source),
+                          ("raw_database", roles["scrap_originals"]["database_id"]), ("raw_data_source", raw_source)):
+        if key in plan and not same_id(plan[key], expected):
+            raise ValueError("Saved scrap plan belongs to a different NinjaStudy library")
     path = run / "receipt.json"
     state = json.loads(path.read_text()) if path.exists() else {"version": VERSION, "manifest_hash": plan["manifest_hash"], "items": {}}
     if state.get("manifest_hash") != plan["manifest_hash"] or state.get("version") != VERSION:
         raise ValueError("Receipt does not belong to this plan")
+    destination = {"data_source": source, "raw_data_source": raw_source}
+    if state.get("destination", destination) != destination:
+        raise ValueError("Receipt belongs to a different NinjaStudy library")
+    state["destination"] = destination
     # Preflight every item before the first write.
     for i in m["items"]:
         record = state["items"].get(i["key"], {})
         if record.get("create") == "pending":
             raise RuntimeError(f"Uncertain create for {i['key']}; reconcile remote, do not retry")
         page_id = record.get("page_id") or i.get("existing_page_id")
-        found = candidates(i)
+        found = candidates(i, source)
         if page_id:
-            page_target(archive.api("v1/pages/" + page_id), i)
+            page_target(archive.api("v1/pages/" + page_id), i, source)
         if any(not page_id or not same_id(p["id"], page_id) for p in found):
             raise ValueError(f"Exact URL already stored for {i['key']}; LLM review required, supply existing_page_id in a new run")
         raw_id = record.get("raw_id") or i.get("existing_raw_id")
         if record.get("raw_create") == "pending" or record.get("raw_file") == "pending":
             raise RuntimeError("Uncertain raw operation; reconcile remote before retry")
         if raw_id:
-            page_target(archive.api("v1/pages/" + raw_id), i, RAW_SOURCE)
-        if any(not raw_id or not same_id(p["id"], raw_id) for p in candidates(i, RAW_SOURCE)):
+            page_target(archive.api("v1/pages/" + raw_id), i, raw_source)
+        if any(not raw_id or not same_id(p["id"], raw_id) for p in candidates(i, raw_source)):
             raise ValueError("Raw URL duplicate requires reviewed reuse")
     for i, p in zip(m["items"], plan["items"]):
         record = state["items"].setdefault(i["key"], {})
         if i.get("existing_page_id"):
             page = archive.api("v1/pages/" + i["existing_page_id"])
-            page_target(page, i)
+            page_target(page, i, source)
             # Existing notes/assets are preserved; only the paired relation is backfilled.
             record.update(page_id=page["id"], url=page["url"], outcome="reused", verified_identity=True,
                           requested_coverage=i["coverage"], content_written=False)
         else:
             if not record.get("page_id"):
                 # Repeat exact-URL check immediately before creation.
-                if candidates(i):
+                if candidates(i, source):
                     raise ValueError("A matching URL appeared during publication; review before creating")
                 record["create"] = "pending"
                 archive.save(path, state)
-                page = archive.api("v1/pages", "POST", {"parent": {"data_source_id": SOURCE}, "properties": p["properties"]})
+                page = archive.api("v1/pages", "POST", {"parent": {"data_source_id": source}, "properties": p["properties"]})
                 record.update(page_id=page["id"], create="created")
                 archive.save(path, state)
             archive.append_verified(record["page_id"], p["blocks"])
             page = archive.api("v1/pages/" + record["page_id"])
-            page_target(page, i)
+            page_target(page, i, source)
             props = page["properties"]
             title = "".join(v.get("plain_text", v.get("text", {}).get("content", "")) for v in props["이름"]["title"])
             if title != i["title"] or props["선택"]["select"]["name"] != i["source_type"]:
                 raise RuntimeError("Scrap property readback mismatch")
             record.update(url=page["url"], outcome="created", verified=True, coverage=i["coverage"],
                           source_sha256=p["source_sha256"], content_written=True)
-        publish_raw(i, p, record, state, path)
+        publish_raw(i, p, record, state, path, raw_source)
         archive.save(path, state)
         print(json.dumps({"key": i["key"], **record}, ensure_ascii=False), flush=True)
     return state

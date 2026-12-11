@@ -1,0 +1,971 @@
+{
+  "root_title": "NinjaStudy",
+  "root_icon": "🥷",
+  "databases": {
+    "papers": {
+      "title": "논문 자료실",
+      "parent": "root",
+      "source_title": "논문 자료실",
+      "icon": "📚",
+      "source_icon": "📗",
+      "description": "",
+      "source_description": "",
+      "is_inline": false,
+      "show_data_source_title": true,
+      "properties": {
+        "AI 요약": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "APA 인용": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "MLA 인용": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "URL": {
+          "type": "url",
+          "url": {}
+        },
+        "doi": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "논문 게재일": {
+          "type": "date",
+          "date": {}
+        },
+        "논문의 중요성 수준": {
+          "type": "select",
+          "select": {
+            "options": [
+              {
+                "color": "blue",
+                "name": "★★★★★"
+              },
+              {
+                "color": "green",
+                "name": "★★★★"
+              },
+              {
+                "color": "yellow",
+                "name": "★★★"
+              },
+              {
+                "color": "pink",
+                "name": "★★"
+              },
+              {
+                "color": "red",
+                "name": "★"
+              }
+            ]
+          }
+        },
+        "문서 작성 언어": {
+          "type": "select",
+          "select": {
+            "options": [
+              {
+                "color": "pink",
+                "name": "영어"
+              },
+              {
+                "color": "default",
+                "name": "한국어"
+              },
+              {
+                "color": "purple",
+                "name": "일본어"
+              },
+              {
+                "color": "brown",
+                "name": "중국어"
+              },
+              {
+                "color": "blue",
+                "name": "독일어"
+              },
+              {
+                "color": "green",
+                "name": "프랑스어"
+              },
+              {
+                "color": "orange",
+                "name": "스페인어"
+              },
+              {
+                "color": "yellow",
+                "name": "이탈리아어"
+              },
+              {
+                "color": "red",
+                "name": "러시아어"
+              }
+            ]
+          }
+        },
+        "생성 일시": {
+          "type": "created_time",
+          "created_time": {}
+        },
+        "원문 파일": {
+          "type": "files",
+          "files": {}
+        },
+        "이름": {
+          "type": "title",
+          "title": {}
+        },
+        "최종 편집 일시": {
+          "type": "last_edited_time",
+          "last_edited_time": {}
+        },
+        "키워드": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "학문영역": {
+          "type": "multi_select",
+          "multi_select": {
+            "options": [
+              {
+                "color": "orange",
+                "name": "경제학"
+              },
+              {
+                "color": "brown",
+                "name": "교육학"
+              },
+              {
+                "color": "blue",
+                "name": "금융공학"
+              },
+              {
+                "color": "green",
+                "name": "기계공학"
+              },
+              {
+                "color": "green",
+                "name": "기호학"
+              },
+              {
+                "color": "gray",
+                "name": "머신러닝"
+              },
+              {
+                "color": "orange",
+                "name": "문화예술"
+              },
+              {
+                "color": "pink",
+                "name": "문화콘텐츠"
+              },
+              {
+                "color": "default",
+                "name": "물리학"
+              },
+              {
+                "color": "red",
+                "name": "사회학"
+              },
+              {
+                "color": "blue",
+                "name": "수학"
+              },
+              {
+                "color": "pink",
+                "name": "심리학"
+              },
+              {
+                "color": "green",
+                "name": "언어학"
+              },
+              {
+                "color": "brown",
+                "name": "역사학"
+              },
+              {
+                "color": "default",
+                "name": "의학"
+              },
+              {
+                "color": "red",
+                "name": "인공지능"
+              },
+              {
+                "color": "gray",
+                "name": "인류학"
+              },
+              {
+                "color": "purple",
+                "name": "철학"
+              },
+              {
+                "color": "orange",
+                "name": "컴퓨터공학"
+              },
+              {
+                "color": "yellow",
+                "name": "화학"
+              }
+            ]
+          }
+        },
+        "학술지": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "한국어 제목": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "한국어 파일": {
+          "type": "files",
+          "files": {}
+        },
+        "해당 논문의 성과와 중요성의 수준": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "핵심적 주장과 근거들": {
+          "type": "rich_text",
+          "rich_text": {}
+        }
+      }
+    },
+    "scraps": {
+      "title": "스크랩 자료실",
+      "parent": "root",
+      "source_title": "스크랩 자료실",
+      "icon": "🔖",
+      "source_icon": "🔖",
+      "description": "",
+      "source_description": "",
+      "is_inline": false,
+      "show_data_source_title": true,
+      "properties": {
+        "생성 일시": {
+          "type": "created_time",
+          "created_time": {}
+        },
+        "선택": {
+          "type": "select",
+          "select": {
+            "options": [
+              {
+                "color": "orange",
+                "name": "유튜브"
+              },
+              {
+                "color": "pink",
+                "name": "신문기사"
+              },
+              {
+                "color": "yellow",
+                "name": "소셜 미디어"
+              },
+              {
+                "color": "blue",
+                "name": "블로그"
+              },
+              {
+                "color": "gray",
+                "name": "웹페이지"
+              }
+            ]
+          }
+        },
+        "이름": {
+          "type": "title",
+          "title": {}
+        },
+        "최종 편집 일시": {
+          "type": "last_edited_time",
+          "last_edited_time": {}
+        },
+        "출처 URL": {
+          "type": "url",
+          "url": {}
+        }
+      }
+    },
+    "originals": {
+      "title": "레퍼런스 원문",
+      "parent": "root",
+      "source_title": "레퍼런스 원문",
+      "icon": "🏴‍☠️",
+      "source_icon": "🏴‍☠️",
+      "description": "",
+      "source_description": "",
+      "is_inline": false,
+      "show_data_source_title": true,
+      "properties": {
+        "AI 요약": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "AI 요약"
+          }
+        },
+        "이름": {
+          "type": "title",
+          "title": {}
+        },
+        "🇰🇷 한국어 번역": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "🇰🇷 한국어 레퍼런스 번역"
+          }
+        },
+        "📔 논문 읽기 노트 작성": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "📔 논문 읽기 노트"
+          }
+        }
+      }
+    },
+    "translations": {
+      "title": "한국어 레퍼런스 번역",
+      "parent": "root",
+      "source_title": "한국어 레퍼런스 번역",
+      "icon": "🇰🇷",
+      "source_icon": "🇰🇷",
+      "description": "",
+      "source_description": "",
+      "is_inline": false,
+      "show_data_source_title": true,
+      "properties": {
+        "AI 요약": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "AI 요약"
+          }
+        },
+        "이름": {
+          "type": "title",
+          "title": {}
+        },
+        "🏴‍☠️ 레퍼런스 원문": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "🏴‍☠️ 레퍼런스 원문"
+          }
+        },
+        "📔 논문 읽기 노트": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "📔 논문 읽기 노트"
+          }
+        }
+      }
+    },
+    "notes": {
+      "title": "논문 읽기 노트",
+      "parent": "root",
+      "source_title": "논문 읽기 노트",
+      "icon": "📔",
+      "source_icon": "📔",
+      "description": "",
+      "source_description": "",
+      "is_inline": false,
+      "show_data_source_title": true,
+      "properties": {
+        "원문 제목": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "이름"
+          }
+        },
+        "이름": {
+          "type": "title",
+          "title": {}
+        },
+        "🇰🇷 한국어 번역": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "🇰🇷 한국어 레퍼런스 번역"
+          }
+        },
+        "🏴‍☠️ 레퍼런스 원문": {
+          "type": "rollup",
+          "rollup": {
+            "function": "show_original",
+            "relation_property_name": "📗 메인 페이지",
+            "rollup_property_name": "🏴‍☠️ 레퍼런스 원문"
+          }
+        }
+      }
+    },
+    "authors": {
+      "title": "저자 목록",
+      "parent": "root",
+      "source_title": "저자 목록",
+      "icon": null,
+      "source_icon": null,
+      "description": "",
+      "source_description": "",
+      "is_inline": false,
+      "show_data_source_title": true,
+      "properties": {
+        "저자 이름": {
+          "type": "title",
+          "title": {}
+        }
+      }
+    },
+    "scrap_originals": {
+      "title": "스크랩 원문",
+      "parent": "root",
+      "source_title": "스크랩 원문",
+      "icon": null,
+      "source_icon": null,
+      "description": "스크랩 자료실의 기사·블로그·SNS·유튜브 원문 보존 공간. 요약·해석과 원문을 분리하며 실제 확보 범위와 수집 시점을 기록한다. 논문 자료실의 레퍼런스 원문과 별도로 운영한다.",
+      "source_description": "스크랩 자료실의 기사·블로그·SNS·유튜브 원문 보존 공간. 요약·해석과 원문을 분리하며 실제 확보 범위와 수집 시점을 기록한다. 논문 자료실의 레퍼런스 원문과 별도로 운영한다.",
+      "is_inline": false,
+      "show_data_source_title": true,
+      "properties": {
+        "보존 설명": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "수집 시각": {
+          "type": "date",
+          "date": {}
+        },
+        "원문 파일": {
+          "type": "files",
+          "files": {}
+        },
+        "이름": {
+          "type": "title",
+          "title": {}
+        },
+        "자료 유형": {
+          "type": "select",
+          "select": {
+            "options": [
+              {
+                "color": "pink",
+                "name": "신문기사"
+              },
+              {
+                "color": "blue",
+                "name": "블로그"
+              },
+              {
+                "color": "yellow",
+                "name": "소셜 미디어"
+              },
+              {
+                "color": "gray",
+                "name": "웹페이지"
+              },
+              {
+                "color": "orange",
+                "name": "유튜브"
+              }
+            ]
+          }
+        },
+        "출처 URL": {
+          "type": "url",
+          "url": {}
+        },
+        "확보 범위": {
+          "type": "select",
+          "select": {
+            "options": [
+              {
+                "color": "green",
+                "name": "전문"
+              },
+              {
+                "color": "yellow",
+                "name": "발췌"
+              },
+              {
+                "color": "blue",
+                "name": "자막 전문"
+              },
+              {
+                "color": "gray",
+                "name": "미확보"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "relations": [
+    {
+      "source": "papers",
+      "property": "저자",
+      "target": "authors",
+      "reciprocal": "📗 논문 자료실"
+    },
+    {
+      "source": "papers",
+      "property": "🇰🇷 한국어 레퍼런스 번역",
+      "target": "translations",
+      "reciprocal": "📗 메인 페이지"
+    },
+    {
+      "source": "papers",
+      "property": "🏴‍☠️ 레퍼런스 원문",
+      "target": "originals",
+      "reciprocal": "📗 메인 페이지"
+    },
+    {
+      "source": "papers",
+      "property": "📔 논문 읽기 노트",
+      "target": "notes",
+      "reciprocal": "📗 메인 페이지"
+    },
+    {
+      "source": "scraps",
+      "property": "스크랩 원문",
+      "target": "scrap_originals",
+      "reciprocal": "스크랩 항목"
+    }
+  ],
+  "views": [
+    {
+      "host": "papers",
+      "source": "papers",
+      "name": "논문 자료실",
+      "type": "gallery",
+      "configuration": {
+        "card_layout": "list",
+        "cover": {
+          "type": "page_content"
+        },
+        "cover_aspect": "cover",
+        "cover_size": "large",
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "wrap": true
+          },
+          {
+            "property_name": "한국어 제목",
+            "visible": true,
+            "wrap": true
+          },
+          {
+            "property_name": "문서 작성 언어",
+            "visible": true
+          },
+          {
+            "property_name": "저자",
+            "visible": true
+          },
+          {
+            "property_name": "논문 게재일",
+            "visible": true,
+            "wrap": true
+          },
+          {
+            "property_name": "학문영역",
+            "visible": true,
+            "wrap": true
+          },
+          {
+            "property_name": "AI 요약",
+            "visible": true,
+            "wrap": true
+          },
+          {
+            "property_name": "논문의 중요성 수준",
+            "visible": true,
+            "wrap": true
+          },
+          {
+            "property_name": "생성 일시",
+            "visible": true,
+            "wrap": true
+          },
+          {
+            "property_name": "🏴‍☠️ 레퍼런스 원문",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "🇰🇷 한국어 레퍼런스 번역",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "핵심적 주장과 근거들",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "키워드",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "MLA 인용",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "APA 인용",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "doi",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "최종 편집 일시",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "원문 파일",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "URL",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "한국어 파일",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "해당 논문의 성과와 중요성의 수준",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "학술지",
+            "visible": false,
+            "wrap": true
+          },
+          {
+            "property_name": "📔 논문 읽기 노트",
+            "visible": false,
+            "wrap": true
+          }
+        ],
+        "type": "gallery"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": [
+        {
+          "direction": "descending",
+          "property": "생성 일시"
+        }
+      ]
+    },
+    {
+      "host": "papers",
+      "source": "originals",
+      "name": "레퍼런스 원문",
+      "type": "table",
+      "configuration": {
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "width": 280
+          }
+        ],
+        "subtasks": {
+          "toggle_column_name": "이름"
+        },
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "papers",
+      "source": "scraps",
+      "name": "스크랩 자료실",
+      "type": "table",
+      "configuration": {
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "width": 280
+          },
+          {
+            "property_name": "출처 URL",
+            "visible": true,
+            "width": 200
+          },
+          {
+            "property_name": "선택",
+            "visible": true,
+            "width": 200
+          },
+          {
+            "property_name": "스크랩 원문",
+            "visible": true,
+            "width": 200
+          },
+          {
+            "property_name": "생성 일시",
+            "visible": true,
+            "width": 200
+          },
+          {
+            "property_name": "최종 편집 일시",
+            "visible": true
+          }
+        ],
+        "subtasks": {
+          "toggle_column_name": "이름"
+        },
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "papers",
+      "source": "authors",
+      "name": "저자 목록",
+      "type": "table",
+      "configuration": {
+        "frozen_column_index": -1,
+        "properties": [
+          {
+            "property_name": "저자 이름",
+            "visible": true,
+            "width": 280,
+            "wrap": false
+          },
+          {
+            "property_name": "📗 논문 자료실",
+            "visible": true,
+            "width": 476,
+            "wrap": true
+          }
+        ],
+        "subtasks": {
+          "filter_scope": "parents_and_subitems",
+          "toggle_column_name": "저자 이름"
+        },
+        "type": "table",
+        "wrap_cells": false
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "papers",
+      "source": "notes",
+      "name": "논문 읽기 노트",
+      "type": "table",
+      "configuration": {
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "width": 280
+          }
+        ],
+        "subtasks": {
+          "toggle_column_name": "이름"
+        },
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "papers",
+      "source": "translations",
+      "name": "한국어 번역",
+      "type": "table",
+      "configuration": {
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "width": 276,
+            "wrap": true
+          },
+          {
+            "property_name": "📗 메인 페이지",
+            "visible": true,
+            "width": 200,
+            "wrap": true
+          }
+        ],
+        "subtasks": {
+          "toggle_column_name": "이름"
+        },
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "scraps",
+      "source": "scraps",
+      "name": "Untitled",
+      "type": "table",
+      "configuration": {
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "width": 280
+          },
+          {
+            "property_name": "출처 URL",
+            "visible": true,
+            "width": 200
+          },
+          {
+            "property_name": "선택",
+            "visible": true
+          }
+        ],
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "originals",
+      "source": "originals",
+      "name": "Untitled",
+      "type": "table",
+      "configuration": {
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "width": 280
+          }
+        ],
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "translations",
+      "source": "translations",
+      "name": "Untitled",
+      "type": "table",
+      "configuration": {
+        "frozen_column_index": -1,
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "width": 276,
+            "wrap": true
+          },
+          {
+            "property_name": "📗 메인 페이지",
+            "visible": true,
+            "width": 200,
+            "wrap": true
+          }
+        ],
+        "type": "table",
+        "wrap_cells": true
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "notes",
+      "source": "notes",
+      "name": "Untitled",
+      "type": "table",
+      "configuration": {
+        "properties": [
+          {
+            "property_name": "이름",
+            "visible": true,
+            "width": 280
+          }
+        ],
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "authors",
+      "source": "authors",
+      "name": "Untitled",
+      "type": "table",
+      "configuration": {
+        "properties": [
+          {
+            "property_name": "저자 이름",
+            "visible": true,
+            "width": 280
+          }
+        ],
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "scrap_originals",
+      "source": "scrap_originals",
+      "name": "Default view",
+      "type": "table",
+      "configuration": {
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    }
+  ],
+  "portability_notes": [
+    "논문 자료실 갤러리에만 남아 있는 3개 열 참조(표시 2, 숨김 1)는 원본 데이터 소스의 공개 속성 목록에 대응하는 이름이 없어 제외했다.",
+    "첨부 커버와 문헌·저자·노트 항목, 파일, 권한은 배포 명세에 포함하지 않는다."
+  ]
+}

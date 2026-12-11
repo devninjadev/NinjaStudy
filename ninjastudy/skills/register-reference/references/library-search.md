@@ -2,7 +2,7 @@
 
 Before reading the Notion library, try `ntn doctor` and a read-only request against the intended destination when the local CLI is present. Use the CLI when that read succeeds. When the CLI is absent or unauthenticated, use the connected Notion app if it can access the intended data. Treat denied or unreachable scope as unsearched.
 
-Use [the academic library configuration](workflow.md) and [the scrap library configuration](scrap-workflow.md) for the existing Curator workspace. When the user supplies a different library, resolve its live data sources and related originals before searching.
+Resolve the selected [NinjaStudy page and its live data sources](../../install-library/SKILL.md) in read-only mode. Scope academic and scrap searches to the IDs found under this root and its verified reciprocal relations. When more than one NinjaStudy page matches, use the user-selected root.
 
 - Whenever searching the research library, search **both `논문 자료실` and `레퍼런스 원문`**. This applies to literature discovery, research questions, concept/evidence retrieval, and duplicate checks. Do not stop after finding matches in only one database.
 - Inspect library titles, bibliographic properties, summaries and research-note bodies, and also the actual source-page body text. Title/property queries alone do not search the full original text. If the available search tool cannot search page bodies, retrieve the relevant source blocks with complete pagination; for library-wide searches, cover all source pages or a verified complete full-text export/index. Do not claim a complete search when only selected bodies were checked.

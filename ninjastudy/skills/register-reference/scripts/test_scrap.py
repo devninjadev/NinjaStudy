@@ -10,6 +10,9 @@ import archive
 import scrap
 
 
+RAW_SOURCE = "44444444-4444-4444-8444-444444444444"
+
+
 class PairedScrapTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -44,7 +47,7 @@ class PairedScrapTests(unittest.TestCase):
         self.assertEqual(plan["items"][0]["raw_blocks"], [])
         record = {}
         with patch.object(archive, "api") as api:
-            scrap.publish_raw(i, plan["items"][0], record, {}, self.root / "receipt.json")
+            scrap.publish_raw(i, plan["items"][0], record, {}, self.root / "receipt.json", RAW_SOURCE)
         api.assert_not_called()
         self.assertFalse(record["raw_written"])
 
@@ -61,7 +64,7 @@ class PairedScrapTests(unittest.TestCase):
         other_id = "33333333-3333-4333-8333-333333333333"
         main = {"id": main_id, "properties": {"스크랩 원문": {"relation": [{"id": other_id}]}}}
         raw = {"id": raw_id, "url": "https://www.notion.so/" + raw_id,
-               "parent": {"data_source_id": scrap.RAW_SOURCE},
+               "parent": {"data_source_id": RAW_SOURCE},
                "properties": {"출처 URL": {"url": self.item["url"]},
                               "스크랩 항목": {"relation": []},
                               "확보 범위": {"select": {"name": "자막 전문"}},
@@ -76,7 +79,7 @@ class PairedScrapTests(unittest.TestCase):
         record = {"page_id": main_id, "raw_id": raw_id}
         plan = scrap.prepare(self.manifest, self.root / "run")["items"][0]
         with patch.object(archive, "api", side_effect=fake_api), patch.object(archive, "append_verified") as append:
-            scrap.publish_raw(self.item, plan, record, {}, self.root / "receipt.json")
+            scrap.publish_raw(self.item, plan, record, {}, self.root / "receipt.json", RAW_SOURCE)
         self.assertEqual(mutations, [{"properties": {"스크랩 원문": {"relation": [{"id": other_id}, {"id": raw_id}]}}}])
         append.assert_called_once_with(raw_id, plan["raw_blocks"])
         self.assertTrue(record["relation_verified"])
@@ -86,7 +89,7 @@ class PairedScrapTests(unittest.TestCase):
         record = {"page_id": "11111111-1111-4111-8111-111111111111", "raw_file": "pending"}
         with patch.object(scrap, "candidates", return_value=[]), patch.object(archive, "api") as api:
             with self.assertRaisesRegex(RuntimeError, "Uncertain raw"):
-                scrap.publish_raw(self.item, {}, record, {}, self.root / "receipt.json")
+                scrap.publish_raw(self.item, {}, record, {}, self.root / "receipt.json", RAW_SOURCE)
         api.assert_not_called()
 
 
