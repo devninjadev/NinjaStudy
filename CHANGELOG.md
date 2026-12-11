@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.9
+
+- Guide users from meeting leads to full-text registration when they ask for a proposal or draft.
+- Continue drafting parts that can proceed while missing sources are acquired and verified.
+
 ## 1.0.8
 
 - Add web exploration for meetings and research ideation.
