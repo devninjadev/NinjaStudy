@@ -80,7 +80,7 @@ def resolve(api, root_page=None, roles=None):
     local_dbs = {uid(b["id"]) for b in children}
     bindings = {}
     schemas = {}
-    for role, name in MAIN.items():
+    for role, name in {**MAIN, "projects": "프로젝트"}.items():
         if role not in needed:
             continue
         matches = [b["id"] for b in children if b["child_database"]["title"] == name]
@@ -128,5 +128,7 @@ if __name__ == "__main__":
     from archive import api
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root-page", help="User-selected root page ID or URL")
+    parser.add_argument("--include-projects", action="store_true", help="Resolve the full Notion installation")
     args = parser.parse_args()
-    print(json.dumps(resolve(api, args.root_page), ensure_ascii=False, indent=2))
+    roles = (*MAIN, *RELATED, "projects") if args.include_projects else None
+    print(json.dumps(resolve(api, args.root_page, roles), ensure_ascii=False, indent=2))

@@ -514,6 +514,147 @@
           }
         }
       }
+    },
+    "projects": {
+      "title": "프로젝트",
+      "parent": "root",
+      "source_title": "프로젝트",
+      "icon": "🗄️",
+      "source_icon": "🗄️",
+      "description": "",
+      "source_description": "",
+      "is_inline": false,
+      "show_data_source_title": true,
+      "properties": {
+        "AI 에이전트 코멘트": {
+          "type": "rich_text",
+          "rich_text": {}
+        },
+        "EPIC": {
+          "type": "checkbox",
+          "checkbox": {}
+        },
+        "EPIC 티켓 여부": {
+          "type": "checkbox",
+          "checkbox": {}
+        },
+        "담당자": {
+          "type": "people",
+          "people": {}
+        },
+        "상태": {
+          "type": "status",
+          "status": {
+            "default_option": "시작 전",
+            "options": [
+              {
+                "name": "시작 전",
+                "color": "default"
+              },
+              {
+                "name": "중단됨",
+                "color": "yellow"
+              },
+              {
+                "name": "진행 중",
+                "color": "blue"
+              },
+              {
+                "name": "취소됨",
+                "color": "orange"
+              },
+              {
+                "name": "실패",
+                "color": "red"
+              },
+              {
+                "name": "완료",
+                "color": "green"
+              }
+            ],
+            "groups": [
+              {
+                "name": "To-do",
+                "color": "gray",
+                "options": [
+                  "시작 전"
+                ]
+              },
+              {
+                "name": "In progress",
+                "color": "blue",
+                "options": [
+                  "중단됨",
+                  "진행 중"
+                ]
+              },
+              {
+                "name": "Complete",
+                "color": "green",
+                "options": [
+                  "취소됨",
+                  "실패",
+                  "완료"
+                ]
+              }
+            ]
+          }
+        },
+        "우선순위": {
+          "type": "select",
+          "select": {
+            "options": [
+              {
+                "name": "높음",
+                "color": "red"
+              },
+              {
+                "name": "보통",
+                "color": "yellow"
+              },
+              {
+                "name": "낮음",
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "이름": {
+          "type": "title",
+          "title": {}
+        },
+        "일정": {
+          "type": "date",
+          "date": {}
+        },
+        "티켓 유형": {
+          "type": "multi_select",
+          "multi_select": {
+            "options": [
+              {
+                "name": "과제",
+                "color": "gray"
+              },
+              {
+                "name": "회의",
+                "color": "orange"
+              },
+              {
+                "name": "원고 작성",
+                "color": "purple"
+              },
+              {
+                "name": "시험 준비",
+                "color": "brown"
+              },
+              {
+                "name": "계획서",
+                "color": "yellow"
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "relations": [
@@ -546,6 +687,18 @@
       "property": "스크랩 원문",
       "target": "scrap_originals",
       "reciprocal": "스크랩 항목"
+    },
+    {
+      "source": "projects",
+      "property": "상위 EPIC",
+      "target": "projects",
+      "reciprocal": "하위 작업"
+    },
+    {
+      "source": "projects",
+      "property": "Blocked by",
+      "target": "projects",
+      "reciprocal": "Blocked"
     }
   ],
   "views": [
@@ -962,10 +1115,208 @@
       "filter": null,
       "quick_filters": null,
       "sorts": null
+    },
+    {
+      "host": "projects",
+      "source": "projects",
+      "name": "Untitled",
+      "type": "table",
+      "configuration": {
+        "frozen_column_index": -1,
+        "group_by": {
+          "group_by": "option",
+          "hide_empty_groups": true,
+          "property_name": "상태",
+          "sort": {
+            "type": "ascending"
+          },
+          "type": "status"
+        },
+        "properties": [
+          {
+            "visible": true,
+            "width": 280,
+            "wrap": true,
+            "property_name": "이름"
+          },
+          {
+            "visible": true,
+            "width": 100,
+            "wrap": true,
+            "property_name": "일정"
+          },
+          {
+            "visible": true,
+            "width": 100,
+            "wrap": true,
+            "property_name": "상태"
+          },
+          {
+            "visible": true,
+            "width": 200,
+            "wrap": true,
+            "property_name": "티켓 유형"
+          },
+          {
+            "visible": true,
+            "width": 159,
+            "wrap": true,
+            "property_name": "상위 EPIC"
+          },
+          {
+            "visible": true,
+            "width": 182,
+            "wrap": true,
+            "property_name": "Blocked"
+          },
+          {
+            "visible": true,
+            "width": 155,
+            "wrap": true,
+            "property_name": "Blocked by"
+          },
+          {
+            "visible": true,
+            "width": 156,
+            "wrap": true,
+            "property_name": "EPIC 티켓 여부"
+          },
+          {
+            "visible": true,
+            "width": 121,
+            "wrap": true,
+            "property_name": "우선순위"
+          },
+          {
+            "visible": true,
+            "width": 88,
+            "wrap": true,
+            "property_name": "EPIC"
+          },
+          {
+            "visible": false,
+            "width": 200,
+            "wrap": true,
+            "property_name": "담당자"
+          },
+          {
+            "visible": false,
+            "width": 200,
+            "wrap": true,
+            "property_name": "AI 에이전트 코멘트"
+          },
+          {
+            "visible": false,
+            "width": 200,
+            "property_name": "하위 작업"
+          }
+        ],
+        "subtasks": {
+          "filter_scope": "parents_and_subitems"
+        },
+        "type": "table",
+        "wrap_cells": true
+      },
+      "filter": null,
+      "quick_filters": {
+        "상태": {}
+      },
+      "sorts": [
+        {
+          "direction": "descending",
+          "property": "일정"
+        }
+      ]
+    },
+    {
+      "host": "projects",
+      "source": "projects",
+      "name": "타임라인",
+      "type": "timeline",
+      "configuration": {
+        "date_property_name": "일정",
+        "preference": {
+          "zoom_level": "month"
+        },
+        "type": "timeline"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "projects",
+      "source": "projects",
+      "name": "캘린더",
+      "type": "calendar",
+      "configuration": {
+        "date_property_name": "일정",
+        "type": "calendar",
+        "view_range": "week"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
+    },
+    {
+      "host": "papers",
+      "source": "projects",
+      "name": "프로젝트",
+      "type": "table",
+      "configuration": {
+        "group_by": {
+          "group_by": "option",
+          "hide_empty_groups": false,
+          "property_name": "상태",
+          "sort": {
+            "type": "ascending"
+          },
+          "type": "status"
+        },
+        "properties": [
+          {
+            "visible": true,
+            "width": 280,
+            "property_name": "이름"
+          },
+          {
+            "visible": true,
+            "width": 200,
+            "property_name": "담당자"
+          },
+          {
+            "visible": true,
+            "width": 200,
+            "property_name": "일정"
+          },
+          {
+            "visible": true,
+            "width": 200,
+            "property_name": "상태"
+          },
+          {
+            "visible": true,
+            "width": 87,
+            "property_name": "EPIC"
+          },
+          {
+            "visible": true,
+            "property_name": "상위 EPIC"
+          }
+        ],
+        "subtasks": {
+          "toggle_column_name": "이름"
+        },
+        "type": "table"
+      },
+      "filter": null,
+      "quick_filters": null,
+      "sorts": null
     }
   ],
   "portability_notes": [
     "논문 자료실 갤러리에만 남아 있는 3개 열 참조(표시 2, 숨김 1)는 원본 데이터 소스의 공개 속성 목록에 대응하는 이름이 없어 제외했다.",
-    "첨부 커버와 문헌·저자·노트 항목, 파일, 권한은 배포 명세에 포함하지 않는다."
+    "첨부 커버와 문헌·저자·노트 항목, 파일, 권한은 배포 명세에 포함하지 않는다.",
+    "프로젝트 연결 표에서 중복된 상위 EPIC 열과 공개 속성에 없는 열은 제외한다. 타임라인 중심 시각은 설치 시점에 따른다."
   ]
 }

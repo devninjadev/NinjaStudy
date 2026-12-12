@@ -17,7 +17,7 @@
     "shortDescription": "논문 지도와 Notion·Drive 원문 자료실"
   },
   "name": "notion-reference-curator",
-  "version": "2.4.3",
+  "version": "2.5.0",
   "description": "연구 구상부터 심사 대응까지, 막힌 지점에 맞는 논문 지도와 Notion·Drive 원문 관리를 제공합니다.",
   "author": {
     "name": "조선닌자핫토리",
