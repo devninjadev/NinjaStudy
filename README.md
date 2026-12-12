@@ -4,7 +4,7 @@
 
 [자료실 설치 및 점검](ninjastudy/skills/install-library/SKILL.md) · [전체 스킬과 사용 예](ninjastudy/skills/ninjastudy/SKILL.md) · [문헌 12편과 설계 근거](ninjastudy/skills/ninjastudy/references/research-basis.md)
 
-학술 자료는 `논문 자료실` ↔ `레퍼런스 원문`, 비학술 자료는 `스크랩 자료실` ↔ `스크랩 원문`으로 보존합니다. 각 자료마다 본 항목과 실제 확보한 원문 항목을 연결합니다. 원문이 없으면 빈 원문 페이지를 만들지 않습니다.
+Google Drive는 [문헌 색인과 문서 탭](ninjastudy/skills/install-library/references/drive.md)을 사용합니다. Notion의 학술 자료는 `논문 자료실` ↔ `레퍼런스 원문`, 비학술 자료는 `스크랩 자료실` ↔ `스크랩 원문`으로 보존합니다. 각 자료마다 본 항목과 실제 확보한 원문 항목을 연결합니다. 원문이 없으면 빈 원문 페이지를 만들지 않습니다.
 
 어디에서 막혔는지 말하면 NinjaStudy가 지금 내려야 할 판단과 해볼 만한 다음 행동을 제안합니다. 문헌 찾기, 원문 설명, 목차나 초고 쓰기를 맡기면 요청한 결과까지 작성합니다.
 
@@ -25,7 +25,7 @@ PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 GPT
 | ChatGPT Chat | 연결된 Notion 앱 | 접근 가능한 Notion DB, 현재 대화의 파일/PDF 도구, 썸네일용 GPT 이미지 생성 |
 | Codex | 인증된 `ntn` CLI 또는 Notion 앱 | 로컬 도우미 실행에는 Python 3, `pypdf`, `pdftotext`, `ntn` |
 
-이 패키지는 새 서버를 운영하지 않는 스킬 중심 플러그인입니다. `.app.json`은 현재 확인된 Notion 앱을 필수 의존성으로 선언합니다. 플러그인 설치로 현재 대화에 없는 파일 업로드·이미지 생성 도구가 새로 생기는 것은 아닙니다. 사용할 수 없는 단계는 미완료로 보고합니다. 자세한 ChatGPT 경로는 [실행 지침](ninjastudy/skills/register-reference/references/chatgpt-runtime.md)에 있습니다.
+이 패키지는 새 서버를 운영하지 않는 스킬 중심 플러그인입니다. 저장소 앱을 필수로 선언하지 않습니다. 자료실 작업 시 선택한 계정의 Notion 또는 Google Drive 도구가 실행 환경에 연결되어 있어야 합니다. 플러그인 설치로 현재 대화에 없는 파일 업로드·이미지 생성 도구가 새로 생기는 것은 아닙니다. 사용할 수 없는 단계는 미완료로 보고합니다. 자세한 ChatGPT 경로는 [실행 지침](ninjastudy/skills/register-reference/references/chatgpt-runtime.md)에 있습니다.
 
 설치와 패키지 갱신은 문헌 등록 권한이 아닙니다. 실제 자료 저장 요청을 받았을 때만 Notion에 기록하고 결과를 다시 읽어 검증합니다.
 

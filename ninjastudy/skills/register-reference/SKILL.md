@@ -1,9 +1,12 @@
 ---
 name: register-reference
-description: Register requested academic originals or web scraps in the Notion library, verify saved records, and handle explicitly requested Korean translations.
+description: Register requested academic originals or web scraps in the selected Notion or Google Drive library, verify saved records, and handle explicitly requested Korean translations.
 ---
 
 # Register a reference
+
+자료실 접근 전에 [계정과 위치](../install-library/references/storage.md)를 확인한다. 학술문헌은 저장소에 관계없이 [공통 해설 규격](references/workflow.md#korean-research-note)을 먼저 읽고 다섯 섹션과 평점을 작성·검증한다. Google Drive이면 [Drive 절차](../install-library/references/drive.md)를 적용하고 Notion 전용 단계는 건너뛴다.
+
 
 Preserve the research-library workflow adapted from the local 연구실 에이전트 project. Read [references/workflow.md](references/workflow.md) for schema, writing and image requirements and [references/limits.md](references/limits.md) before publishing.
 
@@ -11,7 +14,7 @@ Preserve the research-library workflow adapted from the local 연구실 에이�
 
 For an explicit request such as “이 논문 번역해줘”, “한국어 번역본을 올려줘”, or a combined request to register and translate a work, follow [Korean reference translation](references/korean-translation.md). This route applies to an already registered work as well as a new import. A library import, Korean research note, summary, or plugin maintenance request alone does not start a translation. Honor an explicitly different language, excerpt, or delivery destination.
 
-## Mandatory execution order for academic imports
+## Mandatory execution order for Notion academic imports
 
 These checks apply to both the coordinator and the worker. The coordinator may share verified evidence with the worker. A plugin-only repair, inspection, or test never starts or resumes a live import.
 
