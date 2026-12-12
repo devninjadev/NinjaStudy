@@ -33,10 +33,10 @@ def validate(files, imports):
         target = prefix + ui[key].removeprefix('./')
         if target not in files:
             raise ValueError(f'Missing {key}: {target}')
-    apps_path = prefix + manifest['extensions']['com.openai']['apps'].removeprefix('./')
-    apps = json.loads(files[apps_path])
-    if apps != {'apps': {'notion': {'id': 'asdk_app_69c18c28f1188191bf5b8445c4ab0a2e', 'required': True}}}:
-        raise ValueError('Notion binding changed without review')
+    overlay = json.loads(files[prefix + '.codex-plugin/plugin.json'])
+    if (prefix + '.app.json' in files or 'apps' in manifest['extensions']['com.openai']
+            or 'apps' in overlay):
+        raise ValueError('Select the connected library at runtime')
     skills_root = prefix + 'skills/'
     skill_names = {path.removeprefix(skills_root).split('/', 1)[0]
                    for path in files if path.startswith(skills_root)}

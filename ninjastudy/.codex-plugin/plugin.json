@@ -1,5 +1,4 @@
 {
-  "apps": "./.app.json",
   "interface": {
     "capabilities": [
       "skills"
@@ -7,19 +6,19 @@
     "category": "Education & Research",
     "composerIcon": "./assets/icon.svg",
     "defaultPrompt": [
-      "이 논문을 읽고 원문과 한국어 연구 메모를 Notion 자료실에 등록해줘.",
+      "이 논문을 읽고 원문과 한국어 연구 메모를 선택한 자료실에 등록해줘.",
       "자료실과 연결된 원문에서 이 주제의 근거를 찾아줘.",
       "이 기사나 웹페이지를 원문과 함께 스크랩 자료실에 저장해줘."
     ],
     "developerName": "조선닌자핫토리",
     "displayName": "NinjaStudy",
     "logo": "./assets/icon.svg",
-    "longDescription": "질문을 좁히고, 자료에 맞는 분석을 고르고, 글과 심사 의견을 함께 읽습니다. 분야와 상황에 따라 필요한 스킬을 선택합니다. 회의에서는 웹으로 탐색하고, 계획서·초고·본안의 문헌 근거는 Notion 자료실의 원문에서 확인합니다. 학술 문헌과 웹 스크랩 등록, 한국어 번역도 지원합니다.",
-    "shortDescription": "논문 지도와 Notion 원문 자료실"
+    "longDescription": "질문을 좁히고, 자료에 맞는 분석을 고르고, 글과 심사 의견을 함께 읽습니다. 분야와 상황에 따라 필요한 스킬을 선택합니다. 회의에서는 웹으로 탐색하고, 계획서·초고·본안의 문헌 근거는 선택한 자료실의 원문에서 확인합니다. 학술 문헌과 웹 스크랩 등록, 한국어 번역도 지원합니다.",
+    "shortDescription": "논문 지도와 Notion·Drive 원문 자료실"
   },
   "name": "notion-reference-curator",
-  "version": "2.3.0",
-  "description": "연구 구상부터 심사 대응까지, 막힌 지점에 맞는 논문 지도와 Notion 원문 관리를 제공합니다.",
+  "version": "2.4.3",
+  "description": "연구 구상부터 심사 대응까지, 막힌 지점에 맞는 논문 지도와 Notion·Drive 원문 관리를 제공합니다.",
   "author": {
     "name": "조선닌자핫토리",
     "email": "rhapsody99_kr@hotmail.com"

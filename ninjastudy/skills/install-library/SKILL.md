@@ -1,9 +1,12 @@
 ---
 name: install-library
-description: 사용자 Notion에 빈 NinjaStudy 자료실을 처음 설치하거나, 기존 시작 페이지에서 데이터베이스·속성·양방향 관계·롤업·보기를 찾아 누락이나 충돌을 점검하고 설치를 이어간다.
+description: Notion 또는 Google Drive에 빈 NinjaStudy 자료실을 처음 설치하거나, 기존 시작 페이지에서 데이터베이스·속성·양방향 관계·롤업·보기를 찾아 누락이나 충돌을 점검하고 설치를 이어간다.
 ---
 
 # 빈 연구 자료실 설치하기
+
+자료실 접근 전에 [계정과 위치](../install-library/references/storage.md)를 확인한다. Google Drive이면 [Drive 절차](../install-library/references/drive.md)를 적용하고 Notion 전용 단계는 건너뛴다. 설치 후에는 실제 계정과 링크가 포함된 설정 문장을 출력한다.
+
 
 설치 요청을 받으면 사용자가 연결한 Notion 워크스페이스에 [구조 명세](references/schema.json)를 적용한다. 기본 시작 페이지는 `🥷 NinjaStudy`이고, 명세에는 빈 DB 구조만 들어 있다. 사용자가 지정한 이름·위치·시작 페이지 링크를 적용한다. 아이콘은 명시적인 요청이 있을 때만 기본값을 바꾼다.
 

@@ -1,9 +1,12 @@
 ---
 name: search-references
-description: 선택한 Notion 자료실에서 등록된 문헌이나 구절을 찾아 읽을 순서와 근거 범위를 안내한다. 읽기 전용이다.
+description: 선택한 Notion 또는 Google Drive 자료실에서 등록된 문헌이나 구절을 찾아 읽을 순서와 근거 범위를 안내한다. 읽기 전용이다.
 ---
 
 # 무엇을 확인하려고 읽는가
+
+자료실 접근 전에 [계정과 위치](../install-library/references/storage.md)를 확인한다. Google Drive이면 [Drive 절차](../install-library/references/drive.md)를 적용하고 Notion 전용 단계는 건너뛴다.
+
 
 특정 책을 찾으면 판본과 항목 링크를 먼저 준다. “무엇부터 읽을까”에는 지금 필요한 것이 개념의 경계인지, 비교 방법인지, 자기 해석을 바꿀 반례인지 살펴 그 결정을 가장 빨리 도울 대목을 먼저 고른다. 검색어를 정하기 어려워하는 상담에는 질문에 쓰인 일상어와 문헌에서 쓰일 개념어를 연결해 준다.
 

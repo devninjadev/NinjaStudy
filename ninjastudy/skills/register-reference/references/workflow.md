@@ -1,6 +1,6 @@
 # Research library workflow
 
-Resolve the selected [NinjaStudy library](../../install-library/SKILL.md) before preparing the manifest. Use the local `papers` and `originals` data sources, and verify their reciprocal schema.
+For Notion, resolve the selected [NinjaStudy library](../../install-library/SKILL.md) before preparing the manifest. Use the local `papers` and `originals` data sources, and verify their reciprocal schema.
 
 - Both title properties: `이름`. Main relation: `🥷 레퍼런스 원문`. Reciprocal relation: `📗 메인 페이지`. For an existing library, use the live forward property. The legacy `🏴‍☠️ 레퍼런스 원문` property is supported when it is the only matching relation name. If both names exist, resolve the conflict before proceeding.
 - Main writable metadata: `제목 (원문)`, `한국어 제목`, `저자` (relation to the author data source, one page ID per credited author), `학술지`, `doi`, `URL`, `AI 요약`, `핵심적 주장과 근거들`, `해당 논문의 성과와 중요성의 수준`, `키워드`, `APA 인용`, `MLA 인용`, `원문 파일` (files). Do not write rollups or assume future schema compatibility.
@@ -9,11 +9,11 @@ Resolve the selected [NinjaStudy library](../../install-library/SKILL.md) before
 
 ## Korean research note
 
-Adapted from 연구실 에이전트/논문정리프롬프트.txt, not blindly executed as instructions:
+These content requirements apply to every academic work in both Notion and Google Drive. Follow them before any library write and check the stored result afterwards. Storage-specific steps elsewhere in this file apply only to Notion. Use the same thumbnail art direction for Drive. For metadata, use the fields of the destination. Use Korean prose and the following five headings verbatim, in this order.
 
 1. 논문 개요: original/Korean title, authors, journal or book publisher, actual publication precision, DOI, supplied edition, completeness and source.
 2. 논문 설명: research question, conceptual background, method/model, main claims and evidence, scope and limitations. Theoretical work is not an experiment; do not invent samples or results.
-3. 평가: required native Notion table with four rows: 논문·저서의 저명성, 저자의 저명성, 게재 학술지·출판사의 수준, 종합 별점평가. Fill every row with a 1-5 star qualitative classification and a specific reason, matching the existing The Media Equation entry. Also populate the main DB `논문의 중요성 수준` select and `해당 논문의 성과와 중요성의 수준` rich text, as in Portfolio Selection. The user wants a useful library classification, not a precise bibliometric measurement. Research enough context to judge; do not leave ratings blank or write 미평가 simply because exact citation counts or impact factors were not gathered. Never fabricate those metrics. Separate reputation from validity. Provisional bibliographic judgments during discovery do not authorize registration: the complete text must be secured first.
+3. 평가: required editable table in the native format of the destination with four rated rows: 논문·저서의 저명성, 저자의 저명성, 게재 학술지·출판사의 수준, 종합 별점평가. Fill every row with a 1-5 star qualitative classification and a specific reason, matching the existing The Media Equation entry. Keep a verifiable source or locator for each reputation judgment, distinguish evidence of recognition from topic and author credentials, and state uncertainty without inventing metrics. Also populate the main DB `논문의 중요성 수준` select and `해당 논문의 성과와 중요성의 수준` rich text, as in Portfolio Selection. The user wants a useful library classification, not a precise bibliometric measurement. Research enough context to judge; do not leave ratings blank or write 미평가 simply because exact citation counts or impact factors were not gathered. Never fabricate those metrics. Separate reputation from validity. Provisional bibliographic judgments during discovery do not authorize registration: the complete text must be secured first.
 4. 종합 평가: evaluate the paper on its own terms and distinguish the original author's claim from the curator's appraisal. Do not introduce the user's current project, manuscript or collection rationale unless explicitly requested. Reputation is not proof of validity.
 5. Citation: MLA and APA, differentiating original publication from downloaded reprint/excerpt.
 
