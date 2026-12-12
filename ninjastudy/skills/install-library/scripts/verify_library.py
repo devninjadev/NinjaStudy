@@ -60,6 +60,17 @@ def normalized_view(view, fields):
         subtasks = dict(subtasks)
         subtasks["toggle_column_name"] = fields.get(prop_id(subtasks.pop("toggle_column_id")), "<unmapped property>")
         configuration["subtasks"] = subtasks
+    if "date_property_id" in configuration:
+        ident = configuration.pop("date_property_id")
+        configuration["date_property_name"] = fields.get(prop_id(ident), "<unmapped property>")
+    if "group_by" in configuration and isinstance(configuration["group_by"], dict):
+        group = dict(configuration["group_by"])
+        if "property_id" in group:
+            group["property_name"] = fields.get(prop_id(group.pop("property_id")), "<unmapped property>")
+        configuration["group_by"] = group
+    if view.get("type") == "timeline" and configuration.get("preference"):
+        configuration["preference"] = {k: v for k, v in configuration["preference"].items()
+                                       if k != "center_timestamp"}
     sorts = []
     for item in view.get("sorts") or []:
         sort = dict(item)
@@ -69,8 +80,20 @@ def normalized_view(view, fields):
     return {
         "configuration": configuration,
         "filter": view.get("filter"),
-        "quick_filters": view.get("quick_filters") or None,
+        "quick_filters": {fields.get(prop_id(k), "<unmapped property>"): v
+                          for k, v in (view.get("quick_filters") or {}).items()} or None,
         "sorts": sorts or None,
+    }
+
+
+def normalized_status(status):
+    names = {option["id"]: option["name"] for option in status["options"]}
+    return {
+        "default_option": status.get("default_option"),
+        "options": [{"name": o["name"], "color": o["color"]} for o in status["options"]],
+        "groups": [{"name": g["name"], "color": g["color"],
+                    "options": [names.get(i, "<unmapped option>") for i in g["option_ids"]]}
+                   for g in status["groups"]],
     }
 
 
@@ -138,7 +161,7 @@ def verify(args):
     role_ids = {k: (str(UUID(v.get("database_id") or v["db"])),
                     str(UUID(v.get("data_source_id") or v["source"]))) for k, v in roles.items()}
     if set(role_ids) != set(schema["databases"]) or any(len(set(ids)) != len(role_ids) for ids in zip(*role_ids.values())):
-        raise ValueError("Expected seven distinct database and data source bindings, one per role")
+        raise ValueError("Expected distinct database and data source bindings, one per role")
     page = api("pages/" + root)
     check.check("root.title", args.root_title or schema["root_title"], rich_text(page["properties"]["title"]["title"]))
     check.check("root.icon", args.root_icon if args.root_icon is not None else schema["root_icon"], emoji(page["icon"]))
@@ -202,6 +225,8 @@ def verify(args):
             actual = dict(field[kind])
             if kind in ("select", "multi_select"):
                 actual["options"] = [{key: option[key] for key in ("name", "color")} for option in actual["options"]]
+            elif kind == "status":
+                actual = normalized_status(actual)
             elif kind == "rollup":
                 actual = {k: v for k, v in actual.items() if not k.endswith("_id")}
             check.check(prefix, spec[kind], actual)
@@ -250,7 +275,7 @@ def main():
     parser.add_argument("--root-page", help="Selected root ID (defaults to root_page in resolver output)")
     parser.add_argument("--root-title", help="Expected display title, defaults to the blueprint")
     parser.add_argument("--root-icon", help="Expected page emoji, defaults to the blueprint")
-    parser.add_argument("--empty", action="store_true", help="Check that all seven sources contain zero active rows")
+    parser.add_argument("--empty", action="store_true", help="Check that all sources contain zero active rows")
     parser.add_argument("--allow-extras", action="store_true", help="Report additional properties, sources, views and view columns without failing")
     args = parser.parse_args()
     try:

@@ -4,7 +4,41 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from verify_library import Comparison, compare_columns, direct_placement, verify
+from verify_library import SCHEMA, normalized_status, normalized_view, Comparison, compare_columns, direct_placement, verify
+
+
+class ProjectInstallation(unittest.TestCase):
+    def test_project_views_share_source(self):
+        schema = json.loads(SCHEMA.read_text())
+        views = [v for v in schema["views"] if v["source"] == "projects"]
+        self.assertEqual([(v["host"], v["type"]) for v in views],
+                         [("projects", "table"), ("projects", "timeline"),
+                          ("projects", "calendar"), ("papers", "table")])
+        self.assertEqual([v["configuration"]["date_property_name"] for v in views[1:3]], ["일정"] * 2)
+        self.assertEqual({(r["property"], r["reciprocal"]) for r in schema["relations"]
+                          if r["source"] == r["target"] == "projects"},
+                         {("상위 EPIC", "하위 작업"), ("Blocked by", "Blocked")})
+
+    def test_local_ids_override_display_names(self):
+        fields = {"a?": "일정", "b": "상태"}
+        view = {"configuration": {"group_by": {"property_id": "b"}},
+                "quick_filters": {"b": {}}, "sorts": [{"property": "a%3F"}]}
+        result = normalized_view(view, fields)
+        self.assertEqual(result["configuration"]["group_by"], {"property_name": "상태"})
+        self.assertEqual(result["quick_filters"], {"상태": {}})
+        self.assertEqual(result["sorts"], [{"property": "일정"}])
+        view = {"type": "timeline", "configuration": {"date_property_id": "b",
+                "date_property_name": "일정", "preference": {"center_timestamp": 1, "zoom_level": "month"}}}
+        config = normalized_view(view, fields)["configuration"]
+        self.assertNotEqual(config["date_property_name"], "일정")
+        self.assertEqual(config["preference"], {"zoom_level": "month"})
+
+    def test_status_membership_uses_local_option_ids(self):
+        status = {"options": [{"id": "x", "name": "중단됨", "color": "yellow"}],
+                  "groups": [{"name": "In progress", "color": "blue", "option_ids": ["x"]}]}
+        self.assertEqual(normalized_status(status)["groups"][0]["options"], ["중단됨"])
+        status["groups"][0]["option_ids"] = ["unknown"]
+        self.assertNotEqual(normalized_status(status)["groups"][0]["options"], ["중단됨"])
 
 
 class TestViewReconciliation(unittest.TestCase):

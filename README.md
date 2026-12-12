@@ -4,6 +4,8 @@
 
 [자료실 설치 및 점검](ninjastudy/skills/install-library/SKILL.md) · [전체 스킬과 사용 예](ninjastudy/skills/ninjastudy/SKILL.md) · [문헌 12편과 설계 근거](ninjastudy/skills/ninjastudy/references/research-basis.md)
 
+Notion 설치 시 프로젝트 DB에 상태별 표, 월간 타임라인, 주간 캘린더를 만들고 논문 자료실에도 같은 프로젝트를 탭으로 연결합니다. 프로젝트 원고에서는 인용 표시 자체를 자료실 문서에 연결합니다. PDF·TeX 등 정식 출력은 요청한 양식에 맞춰 별도로 만듭니다.
+
 Google Drive는 [문헌 색인과 문서 탭](ninjastudy/skills/install-library/references/drive.md)을 사용합니다. Notion의 학술 자료는 `논문 자료실` ↔ `레퍼런스 원문`, 비학술 자료는 `스크랩 자료실` ↔ `스크랩 원문`으로 보존합니다. 각 자료마다 본 항목과 실제 확보한 원문 항목을 연결합니다. 원문이 없으면 빈 원문 페이지를 만들지 않습니다.
 
 어디에서 막혔는지 말하면 NinjaStudy가 지금 내려야 할 판단과 해볼 만한 다음 행동을 제안합니다. 문헌 찾기, 원문 설명, 목차나 초고 쓰기를 맡기면 요청한 결과까지 작성합니다.
