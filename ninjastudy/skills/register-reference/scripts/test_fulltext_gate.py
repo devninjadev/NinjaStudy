@@ -45,6 +45,18 @@ class FullTextGateTests(unittest.TestCase):
             api.assert_not_called()
         self.assertFalse((self.run / "receipt.json").exists())
 
+    def test_glyphs_and_changed_transcript_block_publication(self):
+        plan = self.plan()
+        plan["items"][0]["parts"] = [[archive.block("bad �")]]
+        self.reject_before_api(plan)
+        transcript = self.run / "review.json"
+        transcript.write_text("original")
+        self.item["gpt_transcript"] = str(transcript)
+        plan = self.plan()
+        plan["items"][0]["extraction_identity"] = archive.extraction_identity(self.pdf, self.item)
+        transcript.write_text("changed")
+        self.reject_before_api(plan)
+
     def test_incomplete_sources_block_new_and_reused_entries(self):
         for coverage in ("missing", "excerpt"):
             for existing in (None, "existing-main-id"):

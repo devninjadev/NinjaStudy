@@ -1,11 +1,19 @@
 """Embedded PDF text first; reviewed GPT visual transcripts for selected pages."""
+from collections import Counter
+import unicodedata
 import hashlib
 import json
 import platform
 import subprocess
 from pathlib import Path
 
-VERSION = "native-gpt-2026-09-29-v1"
+VERSION = "native-gpt-2026-12-13-v2"
+
+def glyph_issues(text):
+    """Font-specific codes need visual review, never a global substitution."""
+    return dict(Counter(f'U+{ord(c):04X}' for c in text
+                        if c == '�' or unicodedata.category(c) == 'Co'))
+
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -53,11 +61,14 @@ def extract_native_gpt(pdf, run, options, provenance, count):
         if number in overrides:
             entry = overrides[number]
             row.update(native_reference_text=row['text'], text=entry['text'],
-                       engine='GPT visual transcription', ocr_performed=True,
+                       engine='Reviewed visual transcription', ocr_performed=True,
                        reviewed=True, blank=entry.get('blank', False))
         if len(row['text'].strip()) < 30:
             sparse.append(number)
-        if number not in overrides and not row['text'].strip():
+        issues = glyph_issues(row['text'])
+        if issues:
+            row['glyph_issues'] = issues
+        if issues or (number not in overrides and not row['text'].strip()):
             pending.append(number)
         rows.append(row)
     if provenance != identity(pdf, options):
@@ -69,7 +80,7 @@ def extract_native_gpt(pdf, run, options, provenance, count):
         run.mkdir(parents=True, exist_ok=True)
         draft = run / ('native-review-' + provenance['source_sha256'][:16] + '.json')
         draft.write_text(json.dumps(dict(**result, pending_visual_pages=pending), ensure_ascii=False, indent=2), encoding='utf-8')
-        raise RuntimeError(f'Pages {pending} have no embedded text. Inspect rendered pages with GPT, '
+        raise RuntimeError(f'Pages {pending} contain unresolved glyphs or lack text. Inspect rendered pages, '
                            f'save a reviewed gpt_transcript bound to source_sha256, then prepare in a new run directory. '
                            f'Draft: {draft}. No automatic PDF Expert or Apple OCR fallback.')
     return result
@@ -123,6 +134,9 @@ def extract(pdf, run, options=None):
                 row['native_reference_error'] = str(error)
         if len(row['text'].strip()) < 30:
             sparse.append(number)
+        issues = glyph_issues(row['text'])
+        if issues:
+            raise ValueError(f'Page {number} has unresolved glyphs {issues}. Use native_gpt with reviewed gpt_transcript.')
         rows.append(row)
     if provenance != identity(pdf, options):
         raise RuntimeError('Source changed during extraction')
