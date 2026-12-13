@@ -4,6 +4,7 @@ import fcntl
 import hashlib
 import json
 import mimetypes
+import re
 import subprocess
 import tempfile
 import time
@@ -61,6 +62,37 @@ def blocks(text):
 RATING_LABELS = ("논문·저서의 저명성", "저자의 저명성", "게재 학술지·출판사의 수준", "종합 별점평가")
 
 
+INLINE = re.compile(
+    r"(?P<code>`[^`]+`)|(?P<bold>\*\*[^*]+\*\*)|"
+    r"(?P<italic>(?<![\w*])\*[^\s*](?:[^*]*?[^\s*])?\*(?![A-Za-z0-9_*]))|"
+    r"(?P<link>\[[^\]]+\]\(https?://[^\s()]+\))"
+)
+
+
+def note_rich(text):
+    spans = []
+    start = 0
+    for match in INLINE.finditer(text):
+        spans.extend(rich(text[start:match.start()]))
+        style, token = match.lastgroup, match.group()
+        if style == "link":
+            label, url = token[1:-1].split("](", 1)
+            pieces = rich(label)
+            for span in pieces:
+                span["text"]["link"] = {"url": url}
+        else:
+            width = 2 if style == "bold" else 1
+            pieces = rich(token[width:-width])
+            for span in pieces:
+                span["annotations"] = {style: True}
+        spans.extend(pieces)
+        start = match.end()
+    spans.extend(rich(text[start:]))
+    if len(spans) > 100:
+        raise ValueError("Split the note line into fewer than 100 formatted runs")
+    return spans
+
+
 def rating_table(ratings):
     if [r.get("label") for r in ratings] != list(RATING_LABELS):
         raise ValueError("Evaluation must contain the four ordered rating labels")
@@ -71,11 +103,12 @@ def rating_table(ratings):
         rows.append([r["label"], "★" * r["stars"], r["reason"]])
     return {"object": "block", "type": "table", "table": {
         "table_width": 3, "has_column_header": True, "has_row_header": False,
-        "children": [{"object": "block", "type": "table_row", "table_row": {"cells": [rich(c) for c in row]}} for row in rows]}}
+        "children": [{"object": "block", "type": "table_row", "table_row": {"cells": [note_rich(c) for c in row]}} for row in rows]}}
 
 
 def note_blocks(text, ratings=None):
     result = []
+    next_number = 1
     inserted = False
     for line in text.splitlines():
         if not line.strip():
@@ -85,7 +118,12 @@ def note_blocks(text, ratings=None):
             if line.startswith(prefix):
                 line, kind = line[len(prefix):], heading
                 break
-        result.extend(block(s, kind) for s in split_text(line))
+        marker = re.match(r"^\s*([-+] |\d+\. )", line) if kind == "paragraph" else None
+        if marker and marker[1] in ("- ", "+ ", f"{next_number}. "):
+            kind = "numbered_list_item" if marker[1][0].isdigit() else "bulleted_list_item"
+            line = line[marker.end():]
+        next_number = next_number + 1 if kind == "numbered_list_item" else 1
+        result.append({"object": "block", "type": kind, kind: {"rich_text": note_rich(line)}})
         if ratings and kind.startswith("heading_") and line == "평가":
             if inserted:
                 raise ValueError("Evaluation heading must be unique")
@@ -270,20 +308,38 @@ def children(page):
         cursor = data["next_cursor"]
 
 
+def formatted_ranges(spans):
+    ranges = []
+    offset = 0
+    for span in spans:
+        end = offset + len(span.get("plain_text", span.get("text", {}).get("content", "")))
+        styles = tuple(k for k in ("bold", "italic", "code") if span.get("annotations", {}).get(k))
+        url = (span.get("text", {}).get("link") or {}).get("url")
+        if styles or url:
+            if ranges and ranges[-1][1:] == (offset, styles, url):
+                offset = ranges.pop()[0]
+            ranges.append((offset, end, styles, url))
+        offset = end
+    return ranges
+
+
 def canonical(b):
     kind = b["type"]
     value = b[kind]
     if kind == "table":
         return (kind, value["table_width"], value["has_column_header"], value["has_row_header"])
     if kind == "table_row":
-        return (kind, tuple("".join(t.get("plain_text", t.get("text", {}).get("content", "")) for t in cell) for cell in value["cells"]))
+        return (kind, [formatted_ranges(cell) for cell in value["cells"]], tuple("".join(t.get("plain_text", t.get("text", {}).get("content", "")) for t in cell) for cell in value["cells"]))
     if kind == "link_to_page":
         return (kind, value.get("page_id"))
     if kind == "image":
         return (kind, "".join(t.get("plain_text", t.get("text", {}).get("content", "")) for t in value.get("caption", [])))
     if kind == "file":
         return (kind, value.get("name"), "".join(t.get("plain_text", t.get("text", {}).get("content", "")) for t in value.get("caption", [])))
-    return (kind, "".join(t.get("plain_text", t.get("text", {}).get("content", "")) for t in value.get("rich_text", [])))
+    spans = value.get("rich_text", [])
+    text = "".join(t.get("plain_text", t.get("text", {}).get("content", "")) for t in spans)
+    ranges = formatted_ranges(spans)
+    return (kind, text, ranges) if ranges else (kind, text)
 
 
 def append_verified(page, intended):
