@@ -7,7 +7,7 @@ from uuid import UUID
 
 
 ORIGINAL_RELATION = "🥷 레퍼런스 원문"
-LEGACY_ORIGINAL_RELATION = "🏴‍☠️ 레퍼런스 원문"
+LEGACY_ORIGINAL_RELATION = "🏴\N{ZERO WIDTH JOINER}☠️ 레퍼런스 원문"
 
 
 MAIN = {"papers": "논문 자료실", "scraps": "스크랩 자료실"}

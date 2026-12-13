@@ -10,7 +10,7 @@ from PIL import Image, ImageOps
 
 
 def prepare(source, dest, provider, topic, rights=None, page=None, evidence=None,
-            x=0.5, y=0.5):
+            x=0.5, y=0.5, inset=(0, 0, 0, 0)):
     if provider not in ('gpt', 'gemini', 'public-domain') or not topic.strip():
         raise ValueError('Provide a supported provider and topic')
     if not (0 <= x <= 1 and 0 <= y <= 1):
@@ -33,10 +33,15 @@ def prepare(source, dest, provider, topic, rights=None, page=None, evidence=None
             raise ValueError('Expected one still image up to 40 MP')
         image = ImageOps.exif_transpose(raw)
         w, h = image.size
-        unit = min(w // 16, h // 9)
-        if not unit:
+        if len(inset) != 4 or any(type(i) is not int or i < 0 for i in inset):
+            raise ValueError('Insets must be four nonnegative pixel counts')
+        lpad, tpad, rpad, bpad = inset
+        width, height = w - lpad - rpad, h - tpad - bpad
+        unit = min(width // 16, height // 9)
+        if unit < 1:
             raise ValueError('Image too small')
-        left, top = round((w - unit * 16) * x), round((h - unit * 9) * y)
+        left = lpad + round((width - unit * 16) * x)
+        top = tpad + round((height - unit * 9) * y)
         box = (left, top, left + unit * 16, top + unit * 9)
         crop = image.crop(box).convert('RGBA')
         result = Image.new('RGB', crop.size, 'white')
@@ -45,7 +50,7 @@ def prepare(source, dest, provider, topic, rights=None, page=None, evidence=None
     output = dest / 'thumbnail.jpg'
     result.save(output, quality=94)
     receipt = dict(provider=provider, topic=topic, rights=rights, page=page,
-                   evidence=evidence, original=[w, h], box=box, size=result.size,
+                   evidence=evidence, original=[w, h], inset=inset, box=box, size=result.size,
                    source_sha256=hashlib.sha256(data).hexdigest(),
                    sha256=hashlib.sha256(output.read_bytes()).hexdigest())
     (dest / 'receipt.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2),
@@ -61,6 +66,8 @@ if __name__ == '__main__':
     parser.add_argument('--topic', required=True)
     for field in ('rights', 'page', 'evidence'):
         parser.add_argument('--' + field)
+    parser.add_argument('--inset', type=int, nargs=4, default=(0, 0, 0, 0),
+                        metavar=('LEFT', 'TOP', 'RIGHT', 'BOTTOM'))
     for axis in ('x', 'y'):
         parser.add_argument('--' + axis, type=float, default=0.5)
     print(json.dumps(prepare(**vars(parser.parse_args())), ensure_ascii=False))

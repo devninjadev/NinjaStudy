@@ -41,6 +41,15 @@ class Thumbnail(unittest.TestCase):
             self.assertEqual(im.size, (800, 450))
             self.assertFalse(im.getexif())
 
+    def test_inset(self):
+        dest = self.root / 'trimmed'
+        for inset in ((-1, 0, 0, 0), (790, 0, 30, 0)):
+            with self.assertRaises(ValueError):
+                prepare(self.src, dest, 'gemini', 'moon', inset=inset)
+        receipt = prepare(self.src, dest, 'gemini', 'moon', x=1, y=0,
+                          inset=(16, 5, 17, 0))
+        self.assertEqual(receipt['box'], (16, 5, 784, 437))
+
     def test_animation(self):
         frame = Image.new('RGB', (80, 80))
         frame.save(self.src, save_all=True,

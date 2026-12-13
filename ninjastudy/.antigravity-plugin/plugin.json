@@ -1,6 +1,6 @@
 {
   "name": "ninjastudy",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "description": "연구 구상부터 심사 대응까지, 막힌 지점에 맞는 논문 지도와 Notion·Drive 원문 관리를 제공합니다.",
   "author": {
     "name": "조선닌자핫토리"
@@ -16,6 +16,7 @@
   "homepage": "https://github.com/devninjadev/NinjaStudy",
   "repository": "https://github.com/devninjadev/NinjaStudy",
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "logo": "assets/icon.svg",
   "displayName": "NinjaStudy",
   "suggestedPrompts": [
     "논문을 자료실에 등록해 줘.",

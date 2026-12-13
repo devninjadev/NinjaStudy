@@ -2,7 +2,7 @@
 
 For Notion, resolve the selected [NinjaStudy library](../../install-library/SKILL.md) before preparing the manifest. Use the local `papers` and `originals` data sources, and verify their reciprocal schema.
 
-- Both title properties: `이름`. Main relation: `🥷 레퍼런스 원문`. Reciprocal relation: `📗 메인 페이지`. For an existing library, use the live forward property. The legacy `🏴‍☠️ 레퍼런스 원문` property is supported when it is the only matching relation name. If both names exist, resolve the conflict before proceeding.
+- Both title properties: `이름`. Main relation: `🥷 레퍼런스 원문`. Reciprocal relation: `📗 메인 페이지`. For an existing library, use the live forward property. The legacy pirate-flag relation (exact Unicode name in scripts/library.py, LEGACY_ORIGINAL_RELATION) is supported when it is the only matching relation name. If both names exist, resolve the conflict before proceeding.
 - Main writable metadata: `제목 (원문)`, `한국어 제목`, `저자` (relation to the author data source, one page ID per credited author), `학술지`, `doi`, `URL`, `AI 요약`, `핵심적 주장과 근거들`, `해당 논문의 성과와 중요성의 수준`, `키워드`, `APA 인용`, `MLA 인용`, `원문 파일` (files). Do not write rollups or assume future schema compatibility.
 - Existing unrelated relations, notes and files must be preserved. A user's request to import references does not authorize wholesale replacement of existing entries.
 - One main entry and one original-text page per eligible work. Request-size limits are handled by repeated append calls to that same original-text page, not by creating extra pages. Since 2026-11-04, full text is a prerequisite: if unavailable, fail the work and report it without creating either entry/page, adding relations or attaching substitute material, including to an existing record.

@@ -14,11 +14,11 @@ Save the verified original via the host's safe download tool, from a trusted pub
 
 ## Local preparation and readback
 
-With current Pillow installed, from the register-reference skill directory, use a new output directory per attempt. Examples (substitute reviewed values):
+Check that the selected interpreter can import PIL.Image before starting. With current Pillow installed, from the register-reference skill directory, use a new output directory per attempt. Examples (substitute reviewed values):
 
     python3 scripts/thumbnail.py original.jpg run-a public-domain --topic "lunar mapping" --page "$ITEM_URL" --rights PD --evidence "$RIGHTS_STATEMENT"
     python3 scripts/thumbnail.py generated.png run-b gemini --topic "lunar mapping"
 
-Use CC0 for a verified dedication. The helper records the agent's assessment, not independent legal validation. It accepts still JPEG/PNG/WebP, applies EXIF orientation, center crops to exact 16:9 without stretching and strips metadata. Adjust --x and --y from 0 (left/top) to 1 (right/bottom) if needed. Keep receipt.json private with the run. Inspect thumbnail.jpg for topic fit, resolution, distortion and clipping, and generated anatomy/text where relevant. Re-select or regenerate if inadequate. Set manifest thumbnail to the absolute reviewed JPEG path. Never auto-set thumbnail_size_user_approved. Preserve any explicit user exception for an existing original.
+Use CC0 for a verified dedication. The helper records the agent's assessment, not independent legal validation. It accepts still JPEG/PNG/WebP, applies EXIF orientation, center crops to exact 16:9 without stretching and strips metadata. For visible scan borders, measure margins on the oriented image and pass e.g. --inset 24 0 18 0 (left top right bottom pixels) before the aspect crop. Never guess from dark artwork. Adjust --x and --y from 0 (left/top) to 1 (right/bottom) if needed. Keep receipt.json private with the run. Inspect thumbnail.jpg for topic fit, resolution, distortion and clipping, and generated anatomy/text where relevant. Re-select or regenerate if inadequate. Set manifest thumbnail to the absolute reviewed JPEG path. Never auto-set thumbnail_size_user_approved. Preserve any explicit user exception for an existing original.
 
 Upload the reviewed file as the first Notion body image and verify persisted placement, not a cover or hotlink. Include provider, size and source/rights if applicable in the completion report. If no file upload or visual inspection is available, report incomplete and do not create a placeholder.

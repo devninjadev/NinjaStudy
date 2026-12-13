@@ -16,7 +16,7 @@ Google Drive는 [문헌 색인과 문서 탭](ninjastudy/skills/install-library/
 
 문헌 추가는 멀티 에이전트를 지원하는 환경에서 **문헌 1건당 전담 에이전트 1개**를 기본으로 합니다. 각 담당자가 원문 확인부터 메모·썸네일·저장·읽기 검증까지 맡고, 메인 에이전트는 공통 준비·중복 배정 방지·결과 취합을 수행합니다. 실행 한도를 넘는 문헌은 대기시키고 자리가 나는 즉시 투입합니다. 멀티 에이전트 도구가 없는 환경에서는 해당 제약을 알리고 지원되는 경로로 진행합니다. 자세한 규칙은 [문헌별 병렬 등록 지침](ninjastudy/skills/register-reference/references/parallel-imports.md)에 있습니다.
 
-PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 호스트의 이미지 이해 기능로 전사합니다. 전사와 요약을 구분하며, 읽지 못한 부분을 추측해 채우지 않습니다. 학술 자료에는 한국어 설명, MLA/APA 인용, 네 항목의 정성적 별점 표, 문헌별 썸네일이 포함됩니다. 썸네일은 본문 첫 이미지이고 관계 속성으로 원문을 연결합니다.
+PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 호스트의 이미지 이해 기능으로 전사합니다. 전사와 요약을 구분하며, 읽지 못한 부분을 추측해 채우지 않습니다. 학술 자료에는 한국어 설명, MLA/APA 인용, 네 항목의 정성적 별점 표, 문헌별 썸네일이 포함됩니다. 썸네일은 본문 첫 이미지이고 관계 속성으로 원문을 연결합니다.
 
 ## 호스트별 설치와 업데이트
 
@@ -26,6 +26,8 @@ PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 호
 - Gemini Antigravity에서는 저장소 안의 ninjastudy 폴더 전체를 숨김 파일과 함께 ~/.gemini/config/plugins/ninjastudy 에 배치합니다.
 - Claude Code에서는 /plugin marketplace add devninjadev/NinjaStudy 후 /plugin install notion-reference-curator@ninjastudy 를 실행합니다. 갱신할 때는 /plugin marketplace update ninjastudy 후 /plugin update notion-reference-curator@ninjastudy 를 사용합니다.
 - Hermes에서는 활성 프로필에서 hermes plugins validate ./ninjastudy 로 검사합니다. 하위 경로를 지원하면 hermes plugins install 'https://github.com/devninjadev/NinjaStudy.git#ninjastudy' --ref COMMIT_SHA --no-enable 로 검토한 커밋을 설치합니다. 설치 목록의 ID와 파일을 확인하고 hermes plugins enable ID 로 활성화합니다. 갱신 시에도 출처와 설치본을 대조하고 로컬 변경을 보존하세요.
+
+Hermes에서 커뮤니티 패키지 경고가 발생하면 설치를 중지하고 해당 커밋의 검사 결과를 검토하세요. 포함된 로컬 도구는 Notion API 호출에 ntn, PDF 추출에 pdftotext를 사용하며 사용자가 별도로 선택한 Apple OCR 경로에서는 Swift 컴파일러도 호출합니다. 전역 검사 설정은 유지하세요.
 
 GPT와 Gemini는 내장 이미지 생성기를 사용합니다. Claude와 Hermes는 개별 작품의 퍼블릭 도메인 또는 CC0 근거를 확인하고 주제에 맞춰 16:9로 자릅니다. 로컬 처리에는 Pillow가 필요합니다. [선정·검수·크롭 절차](ninjastudy/skills/register-reference/references/thumbnails.md)를 따르세요.
 
