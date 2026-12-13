@@ -24,7 +24,10 @@ def prepare(source, dest, provider, topic, rights=None, page=None, evidence=None
         raise ValueError('Do not label generated images as public domain')
     if not source.is_file() or source.stat().st_size > 32_000_000:
         raise ValueError('Expected a local file up to 32 MB')
-    data = source.read_bytes()
+    with source.open('rb') as stream:
+        data = stream.read(32_000_001)
+    if len(data) > 32_000_000:
+        raise ValueError('File grew beyond 32 MB')
     with Image.open(io.BytesIO(data), formats=['JPEG', 'PNG', 'WEBP']) as raw:
         if raw.width * raw.height > 40_000_000 or raw.n_frames != 1:
             raise ValueError('Expected one still image up to 40 MP')

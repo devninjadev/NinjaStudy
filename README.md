@@ -25,7 +25,7 @@ PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 호
 - ChatGPT와 Codex에서는 기존 notion-reference-curator 식별자를 유지합니다.
 - Gemini Antigravity에서는 저장소 안의 ninjastudy 폴더 전체를 숨김 파일과 함께 ~/.gemini/config/plugins/ninjastudy 에 배치합니다.
 - Claude Code에서는 /plugin marketplace add devninjadev/NinjaStudy 후 /plugin install notion-reference-curator@ninjastudy 를 실행합니다. 갱신할 때는 /plugin marketplace update ninjastudy 후 /plugin update notion-reference-curator@ninjastudy 를 사용합니다.
-- Hermes에서는 사용할 프로필에서 Claude 호환 플러그인으로 ninjastudy 하위 폴더를 설치합니다. 하위 폴더 선택이 안 되면 git subtree split --prefix=ninjastudy 로 만든 커밋을 별도 로컬 Git 저장소의 기본 브랜치로 가져와 해당 저장소를 설치합니다. 업데이트 시 같은 소스를 갱신합니다.
+- Hermes에서는 활성 프로필에서 hermes plugins validate ./ninjastudy 로 검사합니다. 하위 경로를 지원하면 hermes plugins install 'https://github.com/devninjadev/NinjaStudy.git#ninjastudy' --ref COMMIT_SHA --no-enable 로 검토한 커밋을 설치합니다. 설치 목록의 ID와 파일을 확인하고 hermes plugins enable ID 로 활성화합니다. 갱신 시에도 출처와 설치본을 대조하고 로컬 변경을 보존하세요.
 
 GPT와 Gemini는 내장 이미지 생성기를 사용합니다. Claude와 Hermes는 개별 작품의 퍼블릭 도메인 또는 CC0 근거를 확인하고 주제에 맞춰 16:9로 자릅니다. 로컬 처리에는 Pillow가 필요합니다. [선정·검수·크롭 절차](ninjastudy/skills/register-reference/references/thumbnails.md)를 따르세요.
 
