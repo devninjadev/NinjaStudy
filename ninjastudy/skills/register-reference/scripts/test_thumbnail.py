@@ -27,6 +27,27 @@ class Thumbnail(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 prepare(self.src, dest, provider, 'moon', **opts)
 
+    def test_jpeg_orientation_and_metadata(self):
+        src = self.root / 'photo.jpg'
+        exif = Image.Exif()
+        exif[274] = 6
+        exif[315] = 'private'
+        Image.new('RGB', (600, 800)).save(src, exif=exif)
+        dest = self.root / 'photo'
+        receipt = prepare(src, dest, 'public-domain', 'moon', 'PD',
+                          'https://example.org/item', 'Public Domain')
+        self.assertEqual(receipt['original'], [800, 600])
+        with Image.open(dest / 'thumbnail.jpg') as im:
+            self.assertEqual(im.size, (800, 450))
+            self.assertFalse(im.getexif())
+
+    def test_animation(self):
+        frame = Image.new('RGB', (80, 80))
+        frame.save(self.src, save_all=True,
+                   append_images=[Image.new('RGB', frame.size, 'red')])
+        with self.assertRaises(ValueError):
+            prepare(self.src, self.root / 'anim', 'gemini', 'moon')
+
     def test_reject(self):
         dest = self.root / 'out'
         for rights, page, evidence in [('CC-BY', 'https://example.org', 'credit'),

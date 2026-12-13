@@ -29,7 +29,7 @@ def prepare(source, dest, provider, topic, rights=None, page=None, evidence=None
     if len(data) > 32_000_000:
         raise ValueError('File grew beyond 32 MB')
     with Image.open(io.BytesIO(data), formats=['JPEG', 'PNG', 'WEBP']) as raw:
-        if raw.width * raw.height > 40_000_000 or raw.n_frames != 1:
+        if raw.width * raw.height > 40_000_000 or getattr(raw, 'n_frames', 1) != 1:
             raise ValueError('Expected one still image up to 40 MP')
         image = ImageOps.exif_transpose(raw)
         w, h = image.size
