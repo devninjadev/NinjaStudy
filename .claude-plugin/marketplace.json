@@ -1,0 +1,15 @@
+{
+  "name": "ninjastudy",
+  "owner": { "name": "조선닌자핫토리" },
+  "metadata": {
+    "description": "논문 지도와 Notion·Drive 원문 자료실 플러그인 NinjaStudy의 Claude 마켓플레이스"
+  },
+  "plugins": [
+    {
+      "name": "notion-reference-curator",
+      "source": "./ninjastudy",
+      "description": "연구 구상부터 심사 대응까지, 막힌 지점에 맞는 논문 지도와 Notion·Drive 원문 관리를 제공합니다.",
+      "category": "research"
+    }
+  ]
+}

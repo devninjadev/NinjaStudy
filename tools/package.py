@@ -75,6 +75,11 @@ def validate(files, imports):
         actual = hashlib.sha256(files[f"{skills_root}register-reference/{entry['path']}"]).hexdigest()
         if actual != entry['sha256']:
             raise ValueError(f'Original helper/reference changed: {entry["path"]}')
+    for host, expected in [('codex', REGISTRY_NAME), ('claude', REGISTRY_NAME),
+                           ('antigravity', NAME)]:
+        config = json.loads(files[f'{prefix}.{host}-plugin/plugin.json'])
+        if config['name'] != expected or config['version'] != manifest['version']:
+            raise ValueError(f'Host manifest mismatch: {host}')
     return manifest
 
 

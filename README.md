@@ -16,7 +16,18 @@ Google Drive는 [문헌 색인과 문서 탭](ninjastudy/skills/install-library/
 
 문헌 추가는 멀티 에이전트를 지원하는 환경에서 **문헌 1건당 전담 에이전트 1개**를 기본으로 합니다. 각 담당자가 원문 확인부터 메모·썸네일·저장·읽기 검증까지 맡고, 메인 에이전트는 공통 준비·중복 배정 방지·결과 취합을 수행합니다. 실행 한도를 넘는 문헌은 대기시키고 자리가 나는 즉시 투입합니다. 멀티 에이전트 도구가 없는 환경에서는 해당 제약을 알리고 지원되는 경로로 진행합니다. 자세한 규칙은 [문헌별 병렬 등록 지침](ninjastudy/skills/register-reference/references/parallel-imports.md)에 있습니다.
 
-PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 GPT 자체 이미지 이해로 전사합니다. 전사와 요약을 구분하며, 읽지 못한 부분을 추측해 채우지 않습니다. 학술 자료에는 한국어 설명, MLA/APA 인용, 네 항목의 정성적 별점 표, 개별 GPT 애니메이션 썸네일이 포함됩니다. 썸네일은 본문 첫 이미지이고 관계 속성으로 원문을 연결합니다.
+PDF는 내장 텍스트를 먼저 추출하고 문제가 있는 페이지만 호스트의 이미지 이해 기능로 전사합니다. 전사와 요약을 구분하며, 읽지 못한 부분을 추측해 채우지 않습니다. 학술 자료에는 한국어 설명, MLA/APA 인용, 네 항목의 정성적 별점 표, 문헌별 썸네일이 포함됩니다. 썸네일은 본문 첫 이미지이고 관계 속성으로 원문을 연결합니다.
+
+## 호스트별 설치와 업데이트
+
+기존 Notion Reference Curator와 NinjaStudy를 먼저 확인하세요. 같은 설치 경로에서는 기존 항목을 갱신하고 미설치 환경에서만 새로 추가합니다. 수동 설치본에 로컬 변경이 있으면 별도로 보존하고 중복 활성화를 피하세요. 앱을 다시 열거나 새 대화에서 ninjastudy와 register-reference가 보이는지 확인합니다.
+
+- ChatGPT와 Codex에서는 기존 notion-reference-curator 식별자를 유지합니다.
+- Gemini Antigravity에서는 저장소 안의 ninjastudy 폴더 전체를 숨김 파일과 함께 ~/.gemini/config/plugins/ninjastudy 에 배치합니다.
+- Claude Code에서는 /plugin marketplace add devninjadev/NinjaStudy 후 /plugin install notion-reference-curator@ninjastudy 를 실행합니다. 갱신할 때는 /plugin marketplace update ninjastudy 후 /plugin update notion-reference-curator@ninjastudy 를 사용합니다.
+- Hermes에서는 사용할 프로필에서 Claude 호환 플러그인으로 ninjastudy 하위 폴더를 설치합니다. 하위 폴더 선택이 안 되면 git subtree split --prefix=ninjastudy 로 만든 커밋을 별도 로컬 Git 저장소의 기본 브랜치로 가져와 해당 저장소를 설치합니다. 업데이트 시 같은 소스를 갱신합니다.
+
+GPT와 Gemini는 내장 이미지 생성기를 사용합니다. Claude와 Hermes는 개별 작품의 퍼블릭 도메인 또는 CC0 근거를 확인하고 주제에 맞춰 16:9로 자릅니다. 로컬 처리에는 Pillow가 필요합니다. [선정·검수·크롭 절차](ninjastudy/skills/register-reference/references/thumbnails.md)를 따르세요.
 
 ## 실행 환경
 
