@@ -9,7 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 import library
-from pdf_extract import VERSION as EXTRACTION_VERSION, identity as extraction_identity
+from pdf_extract import glyph_issues, VERSION as EXTRACTION_VERSION, identity as extraction_identity
 
 VERSION = "2025-09-03"
 
@@ -399,6 +399,12 @@ def publish(m, plan, run):
             raise ValueError(f"Missing prepared full text: {i['title']}; no reference writes permitted")
         if digest(Path(i["pdf"]).read_bytes()) != p.get("sha256"):
             raise ValueError("PDF changed after preparation")
+        if (i.get("gpt_transcript") or "extraction_identity" in p) and p.get("extraction_identity") != extraction_identity(i["pdf"], i):
+            raise ValueError("Extraction inputs changed after preparation")
+        for entry in p["parts"][0]:
+            for span in entry.get(entry.get("type"), {}).get("rich_text", []):
+                if glyph_issues(span.get("text", {}).get("content", "")):
+                    raise ValueError("Unresolved PDF glyphs in prepared text. Review and prepare again.")
     journal_path = run / "receipt.json"
     state = json.loads(journal_path.read_text()) if journal_path.exists() else {}
     required_destinations = ("main_source", "raw_source", "author_source") if m.get("root_page") else ("main_source", "raw_source")

@@ -115,6 +115,8 @@ The local helper route requires `ntn`, Python with `pypdf`, and `pdftotext` for 
 
 ## PDF extraction: embedded text first, GPT visual transcription (2026-09-29)
 
+On every host, inspect rendered originals for each pending page. The draft lists private-use and replacement characters by code point and count in each affected page's `glyph_issues`. Compare every occurrence, including spaces and inequalities. Supply complete corrected pages via `gpt_transcript` (shared field name across hosts) and prepare in a fresh directory. Never guess or globally replace font codes. If visual review is unavailable, stop and report the pages. Check formulas visually even when no flags appear.
+
 - Default `extraction_engine` is `native_gpt`. Extract embedded PDF text first; do not OCR every page of an already readable digital PDF. This supersedes the Apple-first/PDF Expert fallback policy.
 - For scanned pages, missing text, damaged characters, or broken reading order, render **only the affected pages** and use GPT's native image understanding to transcribe and compare them. This is agent work in the conversation, not an OCR API called by the helper. Use readable resolution; enlarge important table/equation regions as needed. Do not use image generation for OCR.
 - Preserve page order and original language. Transcribe rather than summarize; mark genuinely unreadable passages explicitly instead of guessing. Review names, numbers, equations and multi-column order. Nonempty text and sparse-page counts do not prove completeness. Do not render/view every page through a desktop app by default.
