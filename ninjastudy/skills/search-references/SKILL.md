@@ -5,6 +5,8 @@ description: 선택한 Notion 또는 Google Drive 자료실에서 등록된 문�
 
 # 무엇을 확인하려고 읽는가
 
+복합 과제에서 개념·방법·검증 기준이 열려 있으면 본 작업 전에 [reframe·sharpen 적용 기준](../ninjastudy/references/refinement.md)을 한 번 적용한다. 단순 작업이나 이미 검토한 결정은 건너뛴다.
+
 자료실 접근 전에 [계정과 위치](../install-library/references/storage.md)를 확인한다. Google Drive이면 [Drive 절차](../install-library/references/drive.md)를 적용하고 Notion 전용 단계는 건너뛴다.
 
 

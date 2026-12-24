@@ -5,6 +5,8 @@ description: Register requested academic originals or web scraps in the selected
 
 # Register a reference
 
+복합 과제에서 개념·방법·검증 기준이 열려 있으면 본 작업 전에 [reframe·sharpen 적용 기준](../ninjastudy/references/refinement.md)을 한 번 적용한다. 단순 작업이나 이미 검토한 결정은 건너뛴다.
+
 자료실 접근 전에 [계정과 위치](../install-library/references/storage.md)를 확인한다. 학술문헌은 저장소에 관계없이 [공통 해설 규격](references/workflow.md#korean-research-note)을 먼저 읽고 다섯 섹션과 평점을 작성·검증한다. Google Drive이면 [Drive 절차](../install-library/references/drive.md)를 적용하고 Notion 전용 단계는 건너뛴다.
 
 
