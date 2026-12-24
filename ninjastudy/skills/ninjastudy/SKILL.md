@@ -1,9 +1,11 @@
 ---
 name: ninjastudy
-description: NinjaStudy의 논문 지도 라우터. 연구 구상, 자료실 검색·등록, 분야별 분석·집필, 지도 면담과 심사 대응 요청에서 적절한 스킬을 골라 실제 작업까지 진행한다.
+description: NinjaStudy의 논문 지도 라우터. 연구 구상, 자료실 검색·등록, 분야별 분석·집필, 지도 면담과 심사 대응 요청에서 적절한 스킬을 골라 실제 작업까지 진행한다. 이 분야의 reframe·sharpen 명시 요청에도 사용한다.
 ---
 
 # NinjaStudy
+
+reframe·sharpen을 명시하면 규모와 무관하게 아래 적용 기준을 연다. 복합 과제에서 개념·방법·검증 기준이 열려 있으면 본 작업 전에 [reframe·sharpen 적용 기준](references/refinement.md)을 한 번 적용한다. 단순 작업이나 이미 검토한 결정은 건너뛴다.
 
 자료실 접근 전에 [계정과 위치](../install-library/references/storage.md)를 확인한다. Google Drive이면 [Drive 절차](../install-library/references/drive.md)를 적용하고 Notion 전용 단계는 건너뛴다.
 

@@ -5,6 +5,8 @@ description: Notion 또는 Google Drive에 빈 NinjaStudy 자료실을 처음 �
 
 # 빈 연구 자료실 설치하기
 
+복합 과제에서 개념·방법·검증 기준이 열려 있으면 본 작업 전에 [reframe·sharpen 적용 기준](../ninjastudy/references/refinement.md)을 한 번 적용한다. 단순 작업이나 이미 검토한 결정은 건너뛴다.
+
 자료실 접근 전에 [계정과 위치](../install-library/references/storage.md)를 확인한다. Google Drive이면 [Drive 절차](../install-library/references/drive.md)를 적용하고 Notion 전용 단계는 건너뛴다. 설치 후에는 실제 계정과 링크가 포함된 설정 문장을 출력한다.
 
 
