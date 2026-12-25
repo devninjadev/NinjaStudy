@@ -14,7 +14,7 @@ Preserve the research-library workflow adapted from the local 연구실 에이�
 
 ## Requested Korean translations
 
-For an explicit request such as “이 논문 번역해줘”, “한국어 번역본을 올려줘”, or a combined request to register and translate a work, follow [Korean reference translation](references/korean-translation.md). This route applies to an already registered work as well as a new import. A library import, Korean research note, summary, or plugin maintenance request alone does not start a translation. Honor an explicitly different language, excerpt, or delivery destination.
+For an explicit request such as “이 논문 번역해줘”, “한국어 번역본을 올려줘”, or a combined request to register and translate a work, follow [Korean reference translation](references/korean-translation.md). This route applies to an already registered work as well as a new import. A library import, Korean research note, summary, or plugin maintenance request alone does not start a translation. For a full translation, the coordinator dispatches parallel translators and independent proofreaders. The one-worker-per-work rule governs registration only. Honor an explicitly different language, excerpt, or delivery destination.
 
 ## Mandatory execution order for Notion academic imports
 
